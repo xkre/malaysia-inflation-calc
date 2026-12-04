@@ -1,16 +1,21 @@
-# Overview
+# Malaysia Inflation Calculator
 
-A simple calculator that calculates the equivalent purchasing power between two time periods. Use official published data from Department of Statistics, Malaysia and other third party sources for the misc data such as Big Mac Index.
+Live site: [https://inflation-calc.xkre.me](https://inflation-calc.xkre.me)
+
+A web app and PWA that calculates the equivalent purchasing power of the Malaysian Ringgit (MYR) between two time periods. Uses official published Consumer Price Index (CPI / IHP) data from the Department of Statistics Malaysia (DOSM) across national, regional, 16 states & federal territories, and 329 detailed MCOICOP categories (yearly & monthly), along with World Bank historical rates and The Economist Big Mac Index.
 
 # Developers
 
-This project uses Vue 3 + Typescript + Tailwindcss 2
+This project uses Vue 3 + TypeScript + Vite + Tailwind CSS 3 (+ `vite-plugin-pwa`).
 
-Recommended IDE Setup
-- [VSCode](https://code.visualstudio.com/) + [Volar](https://marketplace.visualstudio.com/items?itemName=johnsoncodehk.volar)
+## Recommended IDE Setup
+- [VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar)
 
-Requirements
-* Node: 14.18+, 16+
+## Requirements
+- Node.js: `22.23.5` (`22+`, see `.nvmrc`)
 
-How to run
-* Type ```npm install``` in terminal. After it completes, typee ```npm run dev``` in terminal.
+## How to Run
+- Install dependencies: `npm install`
+- Start dev server: `npm run dev`
+- Type-check & build for production: `npm run build`
+- Preview production build: `npm run serve`

@@ -2,7 +2,7 @@
   <div class="flex flex-col">
     <button
       type="button"
-      class="border border-t-0 border-gray-300 text-blue-500 font-semibold bg-blue-50 hover:bg-blue-100/70 transition-colors py-2.5 w-full space-x-2 flex justify-center items-center"
+      class="border border-t-0 border-gray-300 dark:border-gray-700 text-blue-500 dark:text-blue-400 font-semibold bg-blue-50 dark:bg-blue-900/30 hover:bg-blue-100/70 dark:hover:bg-blue-900/50 transition-colors py-2.5 w-full space-x-2 flex justify-center items-center"
       :class="showInfo ? '' : 'rounded-b-md'"
       @click="togleInfo"
     >
@@ -21,7 +21,7 @@
     </button>
     <div
       v-if="showInfo"
-      class="border border-t-0 border-gray-300 rounded-b-md bg-white p-4 sm:p-5"
+      class="border border-t-0 border-gray-300 dark:border-gray-700 rounded-b-md bg-white dark:bg-gray-800/50 p-4 sm:p-5"
     >
       <detailed-cpi-info v-if="mode === 'detailed'"></detailed-cpi-info>
       <cpi-info v-else-if="inflationType !== InflationType.General"></cpi-info>

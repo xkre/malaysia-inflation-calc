@@ -8,19 +8,128 @@
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <title>Malaysia Inflation Calculator</title>
-    <meta name="description" content="Simple calculator to calculate equivalance monetary values between two year">
+    <title>Malaysia Inflation Calculator (1960–2026) | MYR CPI &amp; Purchasing Power</title>
+    <meta name="description" content="Calculate the equivalent purchasing power of the Malaysian Ringgit (MYR) from 1960 to 2026 using official DOSM Consumer Price Index (CPI / IHP) data by category, state, and Big Mac Index.">
+    <link rel="canonical" href="https://inflation-calc.xkre.me/" />
+
     <meta itemprop="name" content="Malaysia Inflation Calculator">
-    <meta itemprop="description" content="Simple calculator to calculate equivalance monetary values between two year">
-    <meta name="og:title" content="Malaysia Inflation Calculator">
-    <meta name="og:description" content="Simple calculator to calculate equivalance monetary values between two year">
-    <meta name="og:url" content="https://inflation-calc.xkre.me/">
-    <meta name="og:site_name" content="xkre.me">
-    <meta name="og:locale" content="en_MY">
-    <meta name="og:type" content="website">
+    <meta itemprop="description" content="Calculate the equivalent purchasing power of the Malaysian Ringgit (MYR) from 1960 to 2026 using official DOSM Consumer Price Index (CPI / IHP) data by category, state, and Big Mac Index.">
+
+    <meta property="og:title" content="Malaysia Inflation Calculator (1960–2026) | MYR CPI &amp; Purchasing Power">
+    <meta property="og:description" content="Calculate the equivalent purchasing power of the Malaysian Ringgit (MYR) from 1960 to 2026 using official DOSM Consumer Price Index (CPI / IHP) data by category, state, and Big Mac Index.">
+    <meta property="og:url" content="https://inflation-calc.xkre.me/">
+    <meta property="og:site_name" content="Malaysia Inflation Calculator">
+    <meta property="og:locale" content="en_MY">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="https://inflation-calc.xkre.me/logo.png">
+    <meta property="og:image:alt" content="Malaysia Inflation Calculator logo">
+
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Malaysia Inflation Calculator (1960–2026) | MYR CPI &amp; Purchasing Power">
+    <meta name="twitter:description" content="Calculate the equivalent purchasing power of the Malaysian Ringgit (MYR) from 1960 to 2026 using official DOSM Consumer Price Index (CPI / IHP) data by category, state, and Big Mac Index.">
+    <meta name="twitter:image" content="https://inflation-calc.xkre.me/logo.png">
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Malaysia Inflation Calculator",
+        "alternateName": "Kalkulator Inflasi Malaysia",
+        "url": "https://inflation-calc.xkre.me/",
+        "description": "Calculate the equivalent purchasing power of the Malaysian Ringgit (MYR) from 1960 to 2026 using official DOSM Consumer Price Index (CPI / IHP) data by category, state, and Big Mac Index.",
+        "applicationCategory": "FinanceApplication",
+        "operatingSystem": "All",
+        "inLanguage": "en-MY",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "MYR"
+        },
+        "creator": {
+          "@type": "Organization",
+          "name": "xkre.me",
+          "url": "https://inflation-calc.xkre.me/"
+        }
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How is Malaysian inflation calculated?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "For Consumer Price Index (CPI / Indeks Harga Pengguna, base 2010 = 100) and Big Mac Index modes, equivalent purchasing power is calculated using the relative index ratio: Equivalent Value = Original Value × (CPI in Target Period / CPI in Starting Period). For General Headline Inflation (1960–2025), annual percentage inflation rates are compounded year by year."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What is the difference between Simple, Detailed (329 categories), and the Big Mac Index?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The Simple calculator covers General Headline Inflation (1960–2025), Overall CPI and 13 COICOP 2018 divisions across Malaysia, 3 macro regions, and all 16 states & federal territories, plus The Economist Big Mac Index (2000–2026). The Detailed CPI calculator drills down into all 329 granular MCOICOP 2018 categories (47 groups, 101 classes, and 181 subclasses) with both yearly and monthly granularity from 2010 to 2026."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why do some states or categories have different available years?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Historical coverage follows official Department of Statistics Malaysia (DOSM) releases: National Overall CPI begins in 1960, major expenditure divisions begin in 1980 or 2003, macro regional series start in 2000, and 16-state as well as 3-digit, 4-digit, and 5-digit MCOICOP datasets begin in 2010. In 2024, DOSM also adopted the COICOP 2018 standard, separating Insurance & Financial Services into its own division."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Where does the data come from and how often is it updated?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Official CPI datasets are sourced directly from OpenDOSM and the Department of Statistics Malaysia (Jabatan Perangkaan Malaysia) monthly and annual publications. Long-term headline inflation incorporates World Bank records, and Big Mac Index prices come from The Economist's official Malaysia releases. Datasets are updated as new DOSM monthly and annual releases are published."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Apa itu Kalkulator Inflasi Malaysia dan Indeks Harga Pengguna (IHP)?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Kalkulator Inflasi Malaysia ini membantu anda mengira perubahan kuasa beli Ringgit Malaysia (RM / MYR) antara dua tempoh masa berdasarkan data rasmi Indeks Harga Pengguna (IHP / CPI) daripada Jabatan Perangkaan Malaysia (DOSM). Anda boleh membandingkan nilai duit dulu dan sekarang mengikut kategori perbelanjaan, 16 negeri serta wilayah persekutuan, atau 329 subkelas MCOICOP secara tahunan dan bulanan."
+            }
+          }
+        ]
+      }
+    </script>
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var isDark =
+            stored === 'dark' ||
+            (!stored &&
+              window.matchMedia &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches);
+          if (isDark) {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="app"></div>
+    <noscript>
+      <main style="max-width: 640px; margin: 2rem auto; padding: 0 1rem; font-family: sans-serif;">
+        <h1>Malaysia Inflation Calculator</h1>
+        <p>
+          Calculate the equivalent purchasing power of the Malaysian Ringgit (MYR) between two time periods (1960–2026)
+          using official Consumer Price Index (CPI / Indeks Harga Pengguna) data from the Department of Statistics Malaysia (DOSM)
+          across national, regional, 16 states &amp; federal territories, 329 detailed MCOICOP categories, and the Big Mac Index.
+        </p>
+        <p>Please enable JavaScript to use the interactive calculator.</p>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

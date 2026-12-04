@@ -1,34 +1,34 @@
 <template>
-  <div v-if="hasValidData" class="space-y-4 text-sm text-gray-700">
+  <div v-if="hasValidData" class="space-y-4 text-sm text-gray-700 dark:text-gray-300">
     <!-- KPI Summary Grid -->
     <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-      <div class="rounded-md border border-gray-200 bg-gray-50/70 p-3">
-        <p class="text-xs font-medium text-gray-500">
+      <div class="rounded-md border border-gray-200 dark:border-gray-700 bg-gray-50/70 dark:bg-gray-900/50 p-3">
+        <p class="text-xs font-medium text-gray-500 dark:text-gray-400">
           {{ year1 }} {{ description }}
         </p>
-        <p class="mt-1 text-base font-semibold text-gray-900 tabular-nums">
+        <p class="mt-1 text-base font-semibold text-gray-900 dark:text-gray-100 tabular-nums">
           {{ formatMetric(cpiData.year1!) }}
         </p>
       </div>
 
-      <div class="rounded-md border border-gray-200 bg-gray-50/70 p-3">
-        <p class="text-xs font-medium text-gray-500">
+      <div class="rounded-md border border-gray-200 dark:border-gray-700 bg-gray-50/70 dark:bg-gray-900/50 p-3">
+        <p class="text-xs font-medium text-gray-500 dark:text-gray-400">
           {{ year2 }} {{ description }}
         </p>
-        <p class="mt-1 text-base font-semibold text-gray-900 tabular-nums">
+        <p class="mt-1 text-base font-semibold text-gray-900 dark:text-gray-100 tabular-nums">
           {{ formatMetric(cpiData.year2!) }}
         </p>
       </div>
 
-      <div class="col-span-2 sm:col-span-1 rounded-md border border-gray-200 bg-gray-50/70 p-3">
-        <p class="text-xs font-medium text-gray-500">Total Change</p>
+      <div class="col-span-2 sm:col-span-1 rounded-md border border-gray-200 dark:border-gray-700 bg-gray-50/70 dark:bg-gray-900/50 p-3">
+        <p class="text-xs font-medium text-gray-500 dark:text-gray-400">Total Change</p>
         <p
           class="mt-1 text-base font-semibold tabular-nums"
-          :class="changePct >= 0 ? 'text-blue-600' : 'text-emerald-700'"
+          :class="changePct >= 0 ? 'text-blue-600 dark:text-blue-400' : 'text-emerald-700 dark:text-emerald-400'"
         >
           {{ formatSignedPct(changePct) }}
         </p>
-        <p v-if="cagr !== null" class="text-xs text-gray-500 tabular-nums">
+        <p v-if="cagr !== null" class="text-xs text-gray-500 dark:text-gray-400 tabular-nums">
           {{ formatSignedPct(cagr) }} / yr
         </p>
       </div>
@@ -44,7 +44,7 @@
     ></inflation-line-chart>
   </div>
 
-  <div v-else class="py-4 text-center text-sm text-gray-500">
+  <div v-else class="py-4 text-center text-sm text-gray-500 dark:text-gray-400">
     No data available for the selected year range.
   </div>
 </template>

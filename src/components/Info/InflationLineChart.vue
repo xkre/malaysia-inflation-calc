@@ -1,34 +1,34 @@
 <template>
   <div
     v-if="points.length > 0"
-    class="rounded-md border border-gray-200 bg-gray-50/60 p-3.5 space-y-2.5"
+    class="rounded-md border border-gray-200 dark:border-gray-700 bg-gray-50/60 dark:bg-gray-900/50 p-3.5 space-y-2.5"
   >
     <!-- Header & Live Hover Readout -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5">
       <div class="flex items-center gap-2">
-        <span class="text-xs font-semibold uppercase tracking-wider text-gray-500">
+        <span class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
           Value Progression
         </span>
-        <span class="text-xs text-gray-400">
+        <span class="text-xs text-gray-400 dark:text-gray-500">
           {{ getPointLabel(points[0]) }} – {{ getPointLabel(points[points.length - 1]) }}
         </span>
       </div>
 
       <div v-if="activePoint" class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-sm">
-        <span class="font-semibold text-gray-700 tabular-nums">
+        <span class="font-semibold text-gray-700 dark:text-gray-200 tabular-nums">
           {{ getPointLabel(activePoint) }}:
         </span>
-        <span class="font-semibold text-blue-600 tabular-nums">
+        <span class="font-semibold text-blue-600 dark:text-blue-400 tabular-nums">
           RM {{ formatRmFull(activePoint.value) }}
         </span>
-        <span v-if="activeMetricText" class="text-xs text-gray-500 tabular-nums">
+        <span v-if="activeMetricText" class="text-xs text-gray-500 dark:text-gray-400 tabular-nums">
           ({{ activeMetricText }})
         </span>
       </div>
     </div>
 
     <!-- Single-Period Fallback -->
-    <p v-if="points.length === 1" class="text-xs text-gray-500 py-4 text-center">
+    <p v-if="points.length === 1" class="text-xs text-gray-500 dark:text-gray-400 py-4 text-center">
       Select two different periods to view progression over time.
     </p>
 
@@ -43,8 +43,16 @@
       >
         <defs>
           <linearGradient :id="gradientId" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#2757FF" stop-opacity="0.16" />
-            <stop offset="100%" stop-color="#2757FF" stop-opacity="0.0" />
+            <stop
+              offset="0%"
+              :stop-color="theme === 'dark' ? '#5D84FF' : '#2757FF'"
+              :stop-opacity="theme === 'dark' ? 0.25 : 0.16"
+            />
+            <stop
+              offset="100%"
+              :stop-color="theme === 'dark' ? '#5D84FF' : '#2757FF'"
+              stop-opacity="0.0"
+            />
           </linearGradient>
         </defs>
 
@@ -55,7 +63,7 @@
             :x2="SVG_WIDTH - MARGIN.right"
             :y1="tick.y"
             :y2="tick.y"
-            stroke="#E5E7EB"
+            class="stroke-gray-200 dark:stroke-gray-700"
             stroke-width="1"
             stroke-dasharray="3 3"
           />
@@ -63,7 +71,7 @@
             :x="MARGIN.left - 8"
             :y="tick.y + 3.5"
             text-anchor="end"
-            class="fill-gray-500 text-[10px] tabular-nums"
+            class="fill-gray-500 dark:fill-gray-400 text-[10px] tabular-nums"
           >
             {{ tick.label }}
           </text>
@@ -76,7 +84,7 @@
         <polyline
           :points="polylinePoints"
           fill="none"
-          stroke="#2757FF"
+          class="stroke-blue-500 dark:stroke-blue-400"
           stroke-width="2.25"
           stroke-linecap="round"
           stroke-linejoin="round"
@@ -89,8 +97,7 @@
           :cx="marker.x"
           :cy="marker.y"
           :r="points.length <= 16 ? 2.75 : 3"
-          fill="#ffffff"
-          stroke="#2757FF"
+          class="fill-white dark:fill-gray-900 stroke-blue-500 dark:stroke-blue-400"
           stroke-width="1.75"
         />
 
@@ -101,7 +108,7 @@
           :x2="activeCoord.x"
           :y1="MARGIN.top"
           :y2="SVG_HEIGHT - MARGIN.bottom"
-          stroke="#93C5FD"
+          class="stroke-blue-300 dark:stroke-blue-500/70"
           stroke-width="1"
           stroke-dasharray="3 3"
         />
@@ -110,8 +117,7 @@
           :cx="activeCoord.x"
           :cy="activeCoord.y"
           r="4.5"
-          fill="#2757FF"
-          stroke="#ffffff"
+          class="fill-blue-500 dark:fill-blue-400 stroke-white dark:stroke-gray-900"
           stroke-width="2"
         />
 
@@ -122,7 +128,7 @@
           :x="tick.x"
           :y="SVG_HEIGHT - 6"
           :text-anchor="tick.anchor"
-          class="fill-gray-500 text-[10px] tabular-nums"
+          class="fill-gray-500 dark:fill-gray-400 text-[10px] tabular-nums"
         >
           {{ tick.label }}
         </text>
@@ -153,6 +159,7 @@ let chartSeq = 0
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import type { ChartPoint } from '@/types/chart'
+import { theme } from '@/state/themeState'
 
 const props = defineProps<{
   points: ChartPoint[]

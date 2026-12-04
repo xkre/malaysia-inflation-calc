@@ -3,8 +3,11 @@ import { createApp } from 'vue'
 import { useMatomoto } from './configuration/useMatamoto'
 import { router } from './router'
 import { setupWatch } from './state/routeState'
+import { initTheme } from './state/themeState'
 
 import './assets/index.scss'
+
+initTheme()
 
 const app = createApp(App)
 

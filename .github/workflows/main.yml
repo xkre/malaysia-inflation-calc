@@ -24,7 +24,7 @@ jobs:
       - name: Setup Node.js environment
         uses: actions/setup-node@v7
         with:
-          node-version: '24' # Change this to match your local `node -v`
+          node-version-file: '.nvmrc'
           cache: 'npm'
 
       - name: Install and Build

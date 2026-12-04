@@ -4,7 +4,7 @@
 
     <!-- Period Granularity Toggle -->
     <div class="flex items-center justify-between mb-6">
-      <span class="font-medium text-gray-700">Period Mode</span>
+      <span class="font-medium text-gray-700 dark:text-gray-300">Period Mode</span>
       <div class="inline-flex rounded-md shadow-sm" role="group" aria-label="Period granularity">
         <button
           type="button"
@@ -12,8 +12,8 @@
           class="border py-1.5 px-3.5 text-sm font-medium rounded-l-md transition-colors"
           :class="
             granularity === 'y'
-              ? 'border-blue-500 bg-blue-50 text-blue-600 z-10'
-              : 'border-gray-300 bg-white text-gray-600 hover:border-blue-500 hover:bg-blue-50'
+              ? 'border-blue-500 bg-blue-50 text-blue-600 z-10 dark:border-blue-400 dark:bg-blue-900/40 dark:text-blue-300'
+              : 'border-gray-300 bg-white text-gray-600 hover:border-blue-500 hover:bg-blue-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:border-blue-400 dark:hover:bg-blue-900/30'
           "
         >
           Yearly (Avg)
@@ -24,8 +24,8 @@
           class="-ml-px border py-1.5 px-3.5 text-sm font-medium rounded-r-md transition-colors"
           :class="
             granularity === 'm'
-              ? 'border-blue-500 bg-blue-50 text-blue-600 z-10'
-              : 'border-gray-300 bg-white text-gray-600 hover:border-blue-500 hover:bg-blue-50'
+              ? 'border-blue-500 bg-blue-50 text-blue-600 z-10 dark:border-blue-400 dark:bg-blue-900/40 dark:text-blue-300'
+              : 'border-gray-300 bg-white text-gray-600 hover:border-blue-500 hover:bg-blue-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:border-blue-400 dark:hover:bg-blue-900/30'
           "
         >
           Monthly
@@ -36,9 +36,9 @@
     <!-- Value & Start Period Inputs -->
     <div class="flex flex-col md:flex-row md:space-x-7 space-y-7 md:space-y-0 mb-7">
       <div class="md:w-1/2">
-        <label for="detailed-value1" class="block font-medium text-gray-700">Value</label>
+        <label for="detailed-value1" class="block font-medium text-gray-700 dark:text-gray-300">Value</label>
         <div class="mt-2 flex rounded-md">
-          <span class="inline-flex items-center rounded-l-md border border-r-0 border-gray-300 bg-gray-50 px-4 text-gray-700 font-medium">
+          <span class="inline-flex items-center rounded-l-md border border-r-0 border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-700/60 px-4 text-gray-700 dark:text-gray-200 font-medium">
             RM
           </span>
           <input
@@ -46,16 +46,16 @@
             v-model.number="value1"
             type="number"
             name="value1"
-            class="block w-full flex-1 rounded-none rounded-r-md border-gray-300 focus:border-blue-500 focus:ring-blue-500 h-12"
+            class="block w-full flex-1 rounded-none rounded-r-md border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 dark:placeholder-gray-500 focus:border-blue-500 dark:focus:border-blue-400 focus:ring-blue-500 dark:focus:ring-blue-400 h-12"
             placeholder="1500"
           />
         </div>
       </div>
 
       <div class="md:w-1/2">
-        <label for="detailed-year1" class="block font-medium text-gray-700">In</label>
+        <label for="detailed-year1" class="block font-medium text-gray-700 dark:text-gray-300">In</label>
         <div v-if="granularity === 'y'" class="mt-2 flex rounded-md">
-          <span class="inline-flex items-center rounded-l-md border border-r-0 border-gray-300 bg-gray-50 px-4 text-gray-700 font-medium">
+          <span class="inline-flex items-center rounded-l-md border border-r-0 border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-700/60 px-4 text-gray-700 dark:text-gray-200 font-medium">
             Year
           </span>
           <input
@@ -65,7 +65,7 @@
             name="year1"
             :min="activeMinYear"
             :max="meta.maxYear"
-            class="block w-full flex-1 rounded-none rounded-r-md border-gray-300 focus:border-blue-500 focus:ring-blue-500 h-12"
+            class="block w-full flex-1 rounded-none rounded-r-md border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 dark:placeholder-gray-500 focus:border-blue-500 dark:focus:border-blue-400 focus:ring-blue-500 dark:focus:ring-blue-400 h-12"
             placeholder="2015"
           />
         </div>
@@ -73,7 +73,7 @@
           <select
             v-model.number="month1"
             aria-label="Start month"
-            class="rounded-l-md border border-r-0 border-gray-300 bg-gray-50 pl-3 pr-8 text-gray-700 font-medium focus:border-blue-500 focus:outline-none focus:ring-blue-500 h-12"
+            class="rounded-l-md border border-r-0 border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-700/60 pl-3 pr-8 text-gray-700 dark:text-gray-200 font-medium focus:border-blue-500 dark:focus:border-blue-400 focus:outline-none focus:ring-blue-500 dark:focus:ring-blue-400 h-12"
           >
             <option
               v-for="(mLabel, idx) in MONTH_NAMES"
@@ -92,7 +92,7 @@
             aria-label="Start year"
             :min="activeMinYear"
             :max="meta.maxYear"
-            class="block w-full flex-1 rounded-none rounded-r-md border-gray-300 focus:border-blue-500 focus:ring-blue-500 h-12"
+            class="block w-full flex-1 rounded-none rounded-r-md border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 dark:placeholder-gray-500 focus:border-blue-500 dark:focus:border-blue-400 focus:ring-blue-500 dark:focus:ring-blue-400 h-12"
             placeholder="2015"
           />
         </div>
@@ -102,26 +102,26 @@
     <!-- Out-of-Range Recovery Notice -->
     <div
       v-if="outOfRangeInfo"
-      class="bg-amber-50 border border-amber-200 rounded-md p-3 mb-5 text-sm text-amber-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"
+      class="bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/70 rounded-md p-3 mb-5 text-sm text-amber-800 dark:text-amber-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"
     >
       <span>{{ outOfRangeInfo.message }}</span>
       <button
         type="button"
         @click="outOfRangeInfo.action()"
-        class="shrink-0 self-start sm:self-auto px-3 py-1 rounded bg-amber-100 hover:bg-amber-200 text-amber-900 font-medium text-xs border border-amber-300 transition-colors"
+        class="shrink-0 self-start sm:self-auto px-3 py-1 rounded bg-amber-100 dark:bg-amber-900/60 hover:bg-amber-200 dark:hover:bg-amber-900 text-amber-900 dark:text-amber-100 font-medium text-xs border border-amber-300 dark:border-amber-700 transition-colors"
       >
         {{ outOfRangeInfo.buttonLabel }}
       </button>
     </div>
 
     <!-- Result Card -->
-    <div class="border p-4 text-center rounded-t-md space-y-4">
-      <p class="text-blue-500 text-sm font-bold uppercase tracking-wider">is equivalent to</p>
-      <div class="flex justify-center items-baseline space-x-1">
+    <div class="border border-gray-300 dark:border-gray-700 dark:bg-gray-800/50 p-4 text-center rounded-t-md space-y-4">
+      <p class="text-blue-500 dark:text-blue-400 text-sm font-bold uppercase tracking-wider">is equivalent to</p>
+      <div class="flex justify-center items-baseline space-x-1 dark:text-white">
         <p v-if="!isLoadingMonthly && !hasMonthlyError">RM</p>
         <h2
           class="font-medium"
-          :class="isLoadingMonthly || hasMonthlyError ? 'text-2xl text-gray-500' : 'text-5xl'"
+          :class="isLoadingMonthly || hasMonthlyError ? 'text-2xl text-gray-500 dark:text-gray-400' : 'text-5xl'"
         >
           {{ displayValue2 }}
         </h2>
@@ -130,19 +130,19 @@
         <button
           type="button"
           @click="retryMonthlyLoad"
-          class="text-sm text-blue-600 hover:underline font-medium"
+          class="text-sm text-blue-600 dark:text-blue-400 hover:underline font-medium"
         >
           Retry loading monthly data
         </button>
       </div>
 
       <div class="flex flex-wrap gap-2 justify-center items-center">
-        <p class="text-blue-500 text-sm font-bold uppercase tracking-wider">in</p>
+        <p class="text-blue-500 dark:text-blue-400 text-sm font-bold uppercase tracking-wider">in</p>
         <select
           v-if="granularity === 'm'"
           v-model.number="month2"
           aria-label="Target month"
-          class="border border-gray-300 rounded-md py-1 pl-2.5 pr-7 text-sm font-medium text-gray-700 bg-white focus:border-blue-500 focus:outline-none focus:ring-blue-500"
+          class="border border-gray-300 dark:border-gray-700 rounded-md py-1 pl-2.5 pr-7 text-sm font-medium text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800 focus:border-blue-500 dark:focus:border-blue-400 focus:outline-none focus:ring-blue-500 dark:focus:ring-blue-400"
         >
           <option
             v-for="(mLabel, idx) in MONTH_NAMES"
@@ -159,11 +159,11 @@
           aria-label="Target year"
           :min="activeMinYear"
           :max="meta.maxYear"
-          class="border-none p-0 w-20 text-center focus:ring-0"
+          class="border-none p-0 w-20 text-center bg-transparent dark:bg-transparent text-gray-900 dark:text-gray-100 focus:ring-0"
         />
         <span
           v-if="granularity === 'y' && year2 === meta.ytdYear && meta.ytdMonths < 12"
-          class="text-xs text-gray-500"
+          class="text-xs text-gray-500 dark:text-gray-400"
         >
           (Jan–{{ MONTH_NAMES[meta.ytdMonths - 1] }} YTD)
         </span>

@@ -1,7 +1,21 @@
-a {
-  @apply text-blue-800;
+@layer base {
+  html {
+    color-scheme: light;
+  }
 
-  &:hover {
-    @apply underline;
+  html.dark {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-white text-gray-900 dark:bg-gray-900 dark:text-gray-100 transition-colors;
+  }
+
+  a {
+    @apply text-blue-800 dark:text-blue-400;
+
+    &:hover {
+      @apply underline;
+    }
   }
 }

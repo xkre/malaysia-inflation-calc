@@ -1,12 +1,13 @@
 <template>
-  <div class="h-screen flex flex-col">
+  <div class="min-h-screen flex flex-col">
     <main-header></main-header>
-    <div class="container mx-auto px-4 md:px-0">
+    <main class="container mx-auto px-4 md:px-0">
       <div class="max-w-screen-sm mx-auto">
         <section-tabs></section-tabs>
         <router-view></router-view>
+        <about-faq></about-faq>
       </div>
-    </div>
+    </main>
 
     <data-source></data-source>
     <reload-prompt></reload-prompt>
@@ -17,6 +18,7 @@
 // This starter template is using Vue 3 <script setup> SFCs
 // Check out https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup
 import SectionTabs from './components/SectionTabs.vue';
+import AboutFaq from './components/AboutFaq.vue';
 import DataSource from './components/DataSource.vue';
 import MainHeader from './components/MainHeader.vue';
 import ReloadPrompt from './components/ReloadPrompt.vue';
