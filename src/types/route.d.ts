@@ -8,4 +8,7 @@ export type RouteState = {
   i: InflationType;
   p: MalaysiaPart;
   s: number;
+  g?: 'y' | 'm';
+  m1?: number;
+  m2?: number;
 }

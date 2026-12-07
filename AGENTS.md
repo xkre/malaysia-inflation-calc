@@ -1,6 +1,6 @@
 # AI Agent Guide: Malaysia Inflation Calculator (`malaysia-inflation-calc`)
 <!-- Antigravity -->
-> **Last Updated:** November 2026  
+> **Last Updated:** December 2026  
 > **Status:** Active Project  
 > **Primary Ground Truth Archive:** [`src/raw_data/`](file:///src/raw_data) 
 
@@ -12,9 +12,10 @@
 `malaysia-inflation-calc` is a consumer-oriented web application and Progressive Web App (PWA) hosted at [inflation-calc.xkre.me](https://inflation-calc.xkre.me). It calculates the equivalent purchasing power of the Malaysian Ringgit (MYR / RM) between two time periods from 1960 through to the latest available data release.
 
 The application is organized into three sections via [`SectionTabs.vue`](file:///src/components/SectionTabs.vue):
-1. **Simple (`/`):** The core year-to-year calculator supporting:
+1. **Simple (`/`):** The core purchasing-power calculator supporting:
    - **General Headline Inflation (1960 – 2025):** Long-term historical annual inflation rates derived from the World Bank and official DOSM reports.
-   - **Consumer Price Index (CPI / IHP) by Division & Region (1960 / 1980 / 2003 / 2010 – 2026):** 13 COICOP 2018 divisions plus Overall CPI published by the Department of Statistics Malaysia (DOSM / *Jabatan Perangkaan Malaysia*), across National (*Malaysia*), 3 macro regions (*Semenanjung*, *Sabah & W.P. Labuan*, *Sarawak* — 2000–2025), and all 16 Malaysian states & federal territories (2010–2026).
+   - **Consumer Price Index (CPI / IHP) by Division, Region, Strata & Income Group (1960 / 1980 / 2003 / 2010 – 2026):** 13 COICOP 2018 divisions plus Overall CPI published by the Department of Statistics Malaysia (DOSM / *Jabatan Perangkaan Malaysia*), across National (*Malaysia*), 3 macro regions (*Semenanjung*, *Sabah & W.P. Labuan*, *Sarawak* — 2000–2025), **Urban (*Bandar*) & Rural (*Luar Bandar*) strata** (2010–2026), **Low-Income Households (`< RM 3,000/mo`)** (2010–2026), and all 16 Malaysian states & federal territories (2010–2026). Supports a **Yearly (Avg) / Monthly** toggle (lazy-loaded) for National (`1980-01`–`2026-10`), Urban, Rural, Low-Income (`2010-01`–`2026-10`), and Core CPI (`2018-01`–`2026-10`).
+   - **Core CPI — Overall (2018 – 2026):** National Core CPI (*Indeks Teras*, Yearly & Monthly) excluding volatile fresh food and price-administered items, stored strictly isolated from Headline CPI datasets.
    - **Big Mac Index (2000 – 2026):** Unofficial purchasing power indicator based on The Economist Big Mac Index (July / mid-year Malaysia RM releases).
 2. **Detailed (`/detailed`, lazy-loaded):** Granular national CPI calculator covering all **329 MCOICOP categories** across three hierarchy tiers (**47 Groups · 3-Digit**, **101 Classes · 4-Digit**, **181 Subclasses · 5-Digit**) from `2010` to `Oct 2026`, with a **Yearly (Avg) / Monthly** granularity toggle, bilingual EN/BM search with match highlighting, cascading dropdowns, interactive progression line chart, and parent/headline benchmark comparison.
 3. **Advanced (`Soon`):** Disabled placeholder tab reserved for future multi-basket and advanced analysis features.
@@ -39,14 +40,15 @@ malaysia-inflation-calc/
 ├── index.html                  # HTML entry point with meta tags
 │
 ├── scripts/
-│   ├── generate_detailed_cpi.py # Reproducible generator for Detailed 3D/4D/5D JSON datasets
-│   └── generate_cpi_workbook.py # Builds 11-sheet CpiDataset.xlsx from frontend data & syncs public/
+│   ├── generate_simple_extended_cpi.py # Generates Core, Strata/Low-Income annual TS & lazy Simple monthly JSON
+│   ├── generate_detailed_cpi.py        # Reproducible generator for Detailed 3D/4D/5D JSON datasets
+│   └── generate_cpi_workbook.py        # Builds 16-sheet CpiDataset.xlsx from frontend/raw data & syncs public/
 │
 ├── public/                     # Static assets served as-is
 │   ├── favicon.ico
 │   ├── Web.config              # IIS history-mode rewrite rules for /, /detailed, etc.
 │   └── data/
-│       └── CpiDataset.xlsx     # Downloadable 11-sheet Excel workbook synced from src/raw_data/CpiDataset.xlsx
+│       └── CpiDataset.xlsx     # Downloadable 16-sheet Excel workbook synced from src/raw_data/CpiDataset.xlsx
 │
 ├── src/
 │   ├── main.ts                 # Vue app mount, Vue Router registration & Matomo setup
@@ -65,8 +67,12 @@ malaysia-inflation-calc/
 │   │       ├── cpiSabahLabuan.ts   # Sabah & Labuan CPI by division (2000-2025)
 │   │       ├── cpiSarawak.ts       # Sarawak CPI by division (2000-2025)
 │   │       ├── cpiStates.ts        # 16 Malaysian states & FTs CPI by division (2010-2026)
+│   │       ├── cpiCore.ts          # Overall Core CPI annual averages (2018-2026), isolated from Headline
+│   │       ├── cpiDemographic.ts   # Urban, Rural & Low-Income (< RM 3,000) annual CPI by division (2010-2026)
 │   │       ├── inflation.ts        # General annual inflation rates (1960-2025)
 │   │       ├── index.ts            # Barrel exports for Simple datasets
+│   │       ├── monthly/
+│   │       │   └── cpiSimpleMonthly.json   # Lazy-loaded monthly 2D CPI (National 1980+, Core 2018+, Strata/LowIncome 2010+)
 │   │       ├── misc/
 │   │       │   └── bigMacIndex.ts  # Big Mac price index in RM (2000-2026)
 │   │       └── detailed/           # Generated by scripts/generate_detailed_cpi.py
@@ -114,6 +120,9 @@ malaysia-inflation-calc/
 │       ├── cpi_2d_annual.csv   # Official DOSM Open Data annual series (1960-2025)
 │       ├── cpi_2d_state.csv    # Official DOSM Open Data 16-state monthly series (2010-2026)
 │       ├── cpi_2d.csv          # Official DOSM Open Data national 2-digit monthly series (1980-2026)
+│       ├── cpi_2d_core.csv     # Official DOSM Open Data national Core CPI monthly series (2018-2026)
+│       ├── cpi_2d_strata.csv   # Official DOSM Open Data Urban/Rural strata monthly series (2010-2026)
+│       ├── cpi_2d_lowincome.csv# Official DOSM Open Data Low-Income (< RM 3,000) monthly series (2010-2026)
 │       ├── cpi_3d.csv          # Official DOSM Open Data 3-digit group series (47 groups, 2010-2026)
 │       ├── cpi_4d.csv          # Official DOSM Open Data 4-digit class series (101 classes, 2010-2026)
 │       ├── cpi_5d.csv          # Official DOSM Open Data 5-digit subclass series (181 subclasses, 2010-2026)
@@ -127,7 +136,7 @@ malaysia-inflation-calc/
 │       ├── cpi_dataset_annual.csv     # Annual indices & YoY rates (1,105 records, 2000–2025)
 │       ├── cpi_dataset.json           # Structured JSON dataset for programmatic access
 │       ├── CPI Raw.xlsx               # Populated working workbook (Detailed 2016–2026 + MCOICOP Dictionary + 3D/4D/5D sheets)
-│       ├── CpiDataset.xlsx            # Master 11-sheet downloadable workbook mirroring all frontend data (synced to public/data/)
+│       ├── CpiDataset.xlsx            # Master 16-sheet downloadable workbook mirroring all frontend data (synced to public/data/)
 │       └── CpiDataset_legacy_backup.xlsx # Archived pre-v2 CpiDataset.xlsx backup
 ```
 
@@ -181,6 +190,13 @@ In addition to the historical repository compiled from DOSM monthly Excel and PD
 - **Monthly State CPI (2D):** [`https://storage.dosm.gov.my/cpi/cpi_2d_state.csv`](https://storage.dosm.gov.my/cpi/cpi_2d_state.csv) (Format: `YYYY-MM-01`, 2010–present across 16 states)
   - Data Catalogue Portal: [Monthly CPI by State & Division (2-digit) | OpenDOSM](https://open.dosm.gov.my/data-catalogue/cpi_state)
 - **National Monthly CPI (2D):** [`https://storage.dosm.gov.my/cpi/cpi_2d.csv`](https://storage.dosm.gov.my/cpi/cpi_2d.csv) (Format: `YYYY-MM-01`, 1980–present across 14 divisions)
+  - Data Catalogue Portal: [`https://data.gov.my/data-catalogue/cpi_headline`](https://data.gov.my/data-catalogue/cpi_headline)
+- **Monthly Core CPI (2D):** [`https://storage.dosm.gov.my/cpi/cpi_2d_core.csv`](https://storage.dosm.gov.my/cpi/cpi_2d_core.csv) (Format: `YYYY-MM-01`, 2018–present; Division `02` excluded by DOSM)
+  - Data Catalogue Portal: [`https://data.gov.my/data-catalogue/cpi_core`](https://data.gov.my/data-catalogue/cpi_core)
+- **Monthly Strata CPI (2D):** [`https://storage.dosm.gov.my/cpi/cpi_2d_strata.csv`](https://storage.dosm.gov.my/cpi/cpi_2d_strata.csv) (Format: `YYYY-MM-01`, 2010–present across `urban` & `rural` × 14 divisions)
+  - Data Catalogue Portal: [`https://data.gov.my/data-catalogue/cpi_strata`](https://data.gov.my/data-catalogue/cpi_strata)
+- **Monthly Low-Income CPI (2D):** [`https://storage.dosm.gov.my/cpi/cpi_2d_lowincome.csv`](https://storage.dosm.gov.my/cpi/cpi_2d_lowincome.csv) (Format: `YYYY-MM-01`, 2010–present for households `< RM 3,000/mo` across 14 divisions)
+  - Data Catalogue Portal: [`https://data.gov.my/data-catalogue/cpi_lowincome`](https://data.gov.my/data-catalogue/cpi_lowincome)
 - **CPI by 3-Digit Group (3D):** [`https://storage.dosm.gov.my/cpi/cpi_3d.csv`](https://storage.dosm.gov.my/cpi/cpi_3d.csv) (Format: `YYYY-MM-01`, 47 groups, 2010–present)
   - Data Catalogue Portal: [`https://data.gov.my/data-catalogue/cpi_3d`](https://data.gov.my/data-catalogue/cpi_3d)
 - **CPI by 4-Digit Class (4D):** [`https://storage.dosm.gov.my/cpi/cpi_4d.csv`](https://storage.dosm.gov.my/cpi/cpi_4d.csv) (Format: `YYYY-MM-01`, 101 classes, 2010–present)
@@ -296,7 +312,9 @@ All primary national, state, and detailed 3D/4D/5D frontend datasets are synced 
 
 | Dimension | `src/raw_data/` (Ground Truth) | `src/assets/data/` (Frontend) | Status |
 | :--- | :--- | :--- | :--- |
-| **National Annual & 13 Divisions** | `cpi_2d_annual.csv` + `cpi_2d.csv` (1960–Oct 2026) | [`cpiMalaysia.ts`](file:///src/assets/data/cpiMalaysia.ts) (1960–2026, incl. `alcoholTobacco` & `insurance`) | **Synced** |
+| **National Annual & 13 Divisions** | `cpi_2d_annual.csv` + `cpi_2d.csv` (1960–Oct 2026) | [`cpiMalaysia.ts`](file:///src/assets/data/cpiMalaysia.ts) (1960–2026) + lazy [`cpiSimpleMonthly.json`](file:///src/assets/data/monthly/cpiSimpleMonthly.json) (`1980-01`–`2026-10`) | **Synced** |
+| **Core CPI (Overall & 2D)** | `cpi_2d_core.csv` (`2018-01`–`2026-10`) | [`cpiCore.ts`](file:///src/assets/data/cpiCore.ts) (Overall 2018–2026, isolated from Headline) + lazy [`cpiSimpleMonthly.json`](file:///src/assets/data/monthly/cpiSimpleMonthly.json) | **Synced** (generated via [`scripts/generate_simple_extended_cpi.py`](file:///scripts/generate_simple_extended_cpi.py)) |
+| **Strata (Urban/Rural) & Low-Income (< RM 3,000)** | `cpi_2d_strata.csv` + `cpi_2d_lowincome.csv` (`2010-01`–`2026-10`) | [`cpiDemographic.ts`](file:///src/assets/data/cpiDemographic.ts) (2010–2026) + lazy [`cpiSimpleMonthly.json`](file:///src/assets/data/monthly/cpiSimpleMonthly.json) | **Synced** (generated via [`scripts/generate_simple_extended_cpi.py`](file:///scripts/generate_simple_extended_cpi.py)) |
 | **General Headline Inflation** | World Bank + DOSM (1960–2025) | [`inflation.ts`](file:///src/assets/data/inflation.ts) (1960–2025) | **Synced** |
 | **16 States & Federal Territories** | `cpi_2d_state.csv` (2010–Oct 2026) | [`cpiStates.ts`](file:///src/assets/data/cpiStates.ts) (2010–2026) | **Synced** |
 | **Macro Regions (Semenanjung, Sabah & Labuan, Sarawak)** | `cpi_YYYY-MM_state.xlsx` (through Oct 2026) | [`cpiSemenanjung.ts`](file:///src/assets/data/cpiSemenanjung.ts), [`cpiSabahLabuan.ts`](file:///src/assets/data/cpiSabahLabuan.ts), [`cpiSarawak.ts`](file:///src/assets/data/cpiSarawak.ts) (2000–2025) | **Synced through 2025** (2026 YTD pending if macro regions are extended) |
@@ -310,23 +328,29 @@ Generated deterministically from [`src/raw_data/`](file:///src/raw_data) by [`sc
 - [`cpiDetailedMonthly.json`](file:///src/assets/data/detailed/cpiDetailedMonthly.json): Compact `[startIdx, values]` tuple per code indexed against `meta.dates` (`["2010-01", ..., "2026-10"]`), plus `overall` benchmark monthly tuple.
 
 ### 5.2 Downloadable Master Workbook (`CpiDataset.xlsx`)
-Generated directly from [`src/assets/data/`](file:///src/assets/data) by [`scripts/generate_cpi_workbook.py`](file:///scripts/generate_cpi_workbook.py) so end-user exports match the web calculator 100%, written to [`src/raw_data/CpiDataset.xlsx`](file:///src/raw_data/CpiDataset.xlsx) and synced byte-for-byte to [`public/data/CpiDataset.xlsx`](file:///public/data/CpiDataset.xlsx) (which is linked by [`DataSource.vue`](file:///src/components/DataSource.vue) via Office Web Viewer):
-- **11 User-Facing Worksheets** (color-coded tabs, frozen panes, AutoFilters, explicit column widths, text-formatted `@` MCOICOP codes to preserve leading zeros):
+Generated directly from [`src/assets/data/`](file:///src/assets/data) and [`src/raw_data/`](file:///src/raw_data) by [`scripts/generate_cpi_workbook.py`](file:///scripts/generate_cpi_workbook.py) so end-user exports match the web calculator 100%, written to [`src/raw_data/CpiDataset.xlsx`](file:///src/raw_data/CpiDataset.xlsx) and synced byte-for-byte to [`public/data/CpiDataset.xlsx`](file:///public/data/CpiDataset.xlsx) (which is linked by [`DataSource.vue`](file:///src/components/DataSource.vue) via Office Web Viewer):
+- **16 User-Facing Worksheets** (color-coded tabs, frozen panes, AutoFilters, explicit column widths, text-formatted `@` MCOICOP codes & month strings):
   1. `Overview` — metadata summary, clickable internal TOC links, methodology notes, and official source URLs.
   2. `General Inflation` — `1960–2025` annual `%` rates and live `1960 = 100` compounded price index formulas.
   3. `National CPI (2D)` — `1960–2026` Overall CPI + 13 Divisions (`2026` flagged `Jan–Oct YTD`).
-  4. `Regional CPI (2D)` — *Semenanjung Malaysia*, *Sabah & W.P. Labuan*, and *Sarawak* (`2000–2025`).
-  5. `State CPI (2D)` — all 16 Malaysian States & Federal Territories (`2010–2026`).
-  6. `Big Mac Index` — `2000–2026` menu prices (RM) with live YoY `%` formulas.
-  7. `MCOICOP Dictionary` — `342` categories (`13` Divisions + `47` Groups + `101` Classes + `181` Subclasses) sorted hierarchically with EN/BM names and month bounds.
-  8. `Detailed Annual (3D-5D)` — `Overall` benchmark + all `329` 3D/4D/5D annual averages (`2010–2026`).
-  9. `Detailed Monthly 3D` — `Overall` + `47` 3-Digit Groups across `202` months (`Jan 2010 – Oct 2026`).
-  10. `Detailed Monthly 4D` — `Overall` + `101` 4-Digit Classes across `202` months (`Jan 2010 – Oct 2026`).
-  11. `Detailed Monthly 5D` — `Overall` + `181` 5-Digit Subclasses across `202` months (`Jan 2010 – Oct 2026`).
+  4. `National Monthly CPI (2D)` — `Jan 1980 – Oct 2026` (`562` months) Overall CPI + 13 Divisions (`cpi_2d.csv`).
+  5. `Regional CPI (2D)` — *Semenanjung Malaysia*, *Sabah & W.P. Labuan*, and *Sarawak* (`2000–2025`).
+  6. `State CPI (2D)` — all 16 Malaysian States & Federal Territories (`2010–2026`).
+  7. `Strata & Low-Income (2D)` — Annual average CPI (`2010–2026`) for *Urban (Bandar)*, *Rural (Luar Bandar)*, and *Low-Income (`< RM 3,000/mo`)*.
+  8. `Strata Monthly CPI (2D)` — `Jan 2010 – Oct 2026` (`404` rows) *Urban* & *Rural* monthly CPI across 13 Divisions (`cpi_2d_strata.csv`).
+  9. `Low-Income Monthly CPI (2D)` — `Jan 2010 – Oct 2026` (`202` months) Low-Income (`< RM 3,000/mo`) monthly CPI (`cpi_2d_lowincome.csv`).
+  10. `Core Monthly CPI (2D)` — `Jan 2018 – Oct 2026` (`106` months) Core CPI (`cpi_2d_core.csv`; Division `02` excluded by DOSM).
+  11. `Big Mac Index` — `2000–2026` menu prices (RM) with live YoY `%` formulas.
+  12. `MCOICOP Dictionary` — `342` categories (`13` Divisions + `47` Groups + `101` Classes + `181` Subclasses) sorted hierarchically with EN/BM names and month bounds.
+  13. `Detailed Annual (3D-5D)` — `Overall` benchmark + all `329` 3D/4D/5D annual averages (`2010–2026`).
+  14. `Detailed Monthly 3D` — `Overall` + `47` 3-Digit Groups across `202` months (`Jan 2010 – Oct 2026`).
+  15. `Detailed Monthly 4D` — `Overall` + `101` 4-Digit Classes across `202` months (`Jan 2010 – Oct 2026`).
+  16. `Detailed Monthly 5D` — `Overall` + `181` 5-Digit Subclasses across `202` months (`Jan 2010 – Oct 2026`).
 - **Legacy Archive:** The original pre-enhancement workbook is preserved at [`src/raw_data/CpiDataset_legacy_backup.xlsx`](file:///src/raw_data/CpiDataset_legacy_backup.xlsx) alongside `CpiDataset_backup.xlsx`.
 
 ### 5.3 Route-Scoped URL Query Parameters
-- **Simple (`/`):** `?y1=<year1>&y2=<year2>&v1=<value1>&i=<InflationType>&p=<MalaysiaPart>&s=<0|1>`
+- **Simple (`/`, Yearly):** `?y1=<year1>&y2=<year2>&v1=<value1>&i=<InflationType>&p=<MalaysiaPart>&s=<0|1>`
+- **Simple (`/`, Monthly):** `?y1=<year1>&y2=<year2>&v1=<value1>&i=<InflationType>&p=<MalaysiaPart>&s=<0|1>&g=m&m1=<1..12>&m2=<1..12>`
 - **Detailed (`/detailed`, Yearly):** `?g=y&y1=<year1>&y2=<year2>&v1=<value1>&c=<mcoicopCode>&s=<0|1>`
 - **Detailed (`/detailed`, Monthly):** `?g=m&y1=<year1>&m1=<1..12>&y2=<year2>&m2=<1..12>&v1=<value1>&c=<mcoicopCode>&s=<0|1>`
 
@@ -376,6 +400,11 @@ Python 3.15 is installed in the local environment. Required packages for raw Exc
 pip install openpyxl msoffcrypto-tool pypdf pandas numpy
 ```
 
+To regenerate Simple extended datasets (`cpiCore.ts`, `cpiDemographic.ts`, lazy `cpiSimpleMonthly.json`) from [`src/raw_data/`](file:///src/raw_data) (`cpi_2d.csv`, `cpi_2d_core.csv`, `cpi_2d_strata.csv`, `cpi_2d_lowincome.csv`), run:
+```powershell
+python scripts/generate_simple_extended_cpi.py
+```
+
 To regenerate the Detailed 3D/4D/5D frontend JSON files from [`src/raw_data/`](file:///src/raw_data) (`mcoicop.csv`, `cpi_2d.csv`, `cpi_3d.csv`, `cpi_4d.csv`, `cpi_5d.csv`), run the stdlib-only generator from the project root:
 ```powershell
 python scripts/generate_detailed_cpi.py
@@ -394,11 +423,11 @@ To run data processing tasks against `src/raw_data/`:
 ### 6.3 Ingesting Future DOSM Releases (e.g., November 2026 onwards)
 When DOSM publishes a new CPI release:
 1. Save `cpi_YYYY-MM_main.xlsx`, `cpi_YYYY-MM_state.xlsx`, `cpi_YYYY-MM_core.xlsx`, and `cpi_YYYY-MM.pdf` under `src/raw_data/YYYY/`.
-2. Refresh OpenDOSM CSVs in `src/raw_data/` (`cpi_2d.csv`, `cpi_2d_state.csv`, `cpi_2d_annual.csv`, `cpi_3d.csv`, `cpi_4d.csv`, `cpi_5d.csv`, `mcoicop.csv`).
+2. Refresh OpenDOSM CSVs in `src/raw_data/` (`cpi_2d.csv`, `cpi_2d_core.csv`, `cpi_2d_strata.csv`, `cpi_2d_lowincome.csv`, `cpi_2d_state.csv`, `cpi_2d_annual.csv`, `cpi_3d.csv`, `cpi_4d.csv`, `cpi_5d.csv`, `mcoicop.csv`).
 3. Extract national headline index and 13 COICOP categories from sheet `J5` and regional indices from sheet `IN_J3` (check row offsets for Sabah/Sarawak).
 4. Append the new monthly row to `src/raw_data/cpi_dataset_monthly.csv` and `cpi_dataset_monthly_wide.csv`, and update `CPI_Dataset_Complete.xlsx` and `CPI Raw.xlsx`.
 5. Compute $MoM\%$ ($t$ vs $t-1$) and $YoY\%$ ($t$ vs $t-12$).
-6. Run `python scripts/generate_detailed_cpi.py` to regenerate [`src/assets/data/detailed/`](file:///src/assets/data/detailed) (`mcoicopTree.json`, `cpiDetailedAnnual.json`, `cpiDetailedMonthly.json`); YTD metadata (`ytdYear`, `ytdMonths`, `latestMonth`) updates automatically in the Detailed UI.
+6. Run `python scripts/generate_simple_extended_cpi.py` (update `SIMPLE_YTD_YEAR`/`SIMPLE_YTD_MONTHS` in [`inflationService.ts`](file:///src/services/inflationService.ts) if YTD changes) and `python scripts/generate_detailed_cpi.py` to regenerate [`src/assets/data/detailed/`](file:///src/assets/data/detailed).
 7. Update Simple datasets (`src/assets/data/cpiMalaysia.ts`, `cpiStates.ts`, `cpi*.ts`, and `inflation.ts` when annual figures are finalized).
 8. Run `python scripts/generate_cpi_workbook.py` to rebuild [`src/raw_data/CpiDataset.xlsx`](file:///src/raw_data/CpiDataset.xlsx) and sync [`public/data/CpiDataset.xlsx`](file:///public/data/CpiDataset.xlsx).
 9. Run `cmd /c "npm run build"` to verify TypeScript types, Vite code-splitting, PWA precache generation, and build integrity.

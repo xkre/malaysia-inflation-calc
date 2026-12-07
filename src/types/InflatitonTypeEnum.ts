@@ -1,6 +1,7 @@
 export enum InflationType {
   General = 'general',
   TotalCPI = 'total',
+  CoreCPI = 'core',
   Food = 'food',
   AlcoholTobacco = 'alcoholTobacco',
   Clothing = 'clothing',
