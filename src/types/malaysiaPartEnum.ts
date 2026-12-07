@@ -17,5 +17,8 @@ export enum MalaysiaPart {
   Terengganu = 15,
   KualaLumpur = 16,
   Labuan = 17,
-  Putrajaya = 18
+  Putrajaya = 18,
+  Urban = 19,
+  Rural = 20,
+  LowIncome = 21
 }

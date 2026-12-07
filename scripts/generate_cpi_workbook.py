@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import csv
 import json
 import re
 import shutil
+from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
+from statistics import mean
 from typing import Any
 
 import openpyxl
@@ -16,11 +19,29 @@ from openpyxl.worksheet.hyperlink import Hyperlink
 from openpyxl.worksheet.worksheet import Worksheet
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
+RAW_DIR = ROOT_DIR / "src" / "raw_data"
 DATA_DIR = ROOT_DIR / "src" / "assets" / "data"
 DETAILED_DIR = DATA_DIR / "detailed"
-RAW_XLSX = ROOT_DIR / "src" / "raw_data" / "CpiDataset.xlsx"
-RAW_BACKUP_XLSX = ROOT_DIR / "src" / "raw_data" / "CpiDataset_legacy_backup.xlsx"
+RAW_XLSX = RAW_DIR / "CpiDataset.xlsx"
+RAW_BACKUP_XLSX = RAW_DIR / "CpiDataset_legacy_backup.xlsx"
 PUBLIC_XLSX = ROOT_DIR / "public" / "data" / "CpiDataset.xlsx"
+
+DIV_TO_FIELD: list[tuple[str, str]] = [
+    ("overall", "total"),
+    ("01", "food"),
+    ("02", "alcoholTobacco"),
+    ("03", "clothing"),
+    ("04", "housing"),
+    ("05", "furnishing"),
+    ("06", "health"),
+    ("07", "transport"),
+    ("08", "communication"),
+    ("09", "recreative"),
+    ("10", "education"),
+    ("11", "restaurantHotels"),
+    ("12", "insurance"),
+    ("13", "misc"),
+]
 
 CPI_2D_FIELDS: list[tuple[str, str]] = [
     ("total", "Overall CPI"),
@@ -381,6 +402,286 @@ def build_state_cpi_sheet(
         widths[col_idx] = 20
     finalize_data_sheet(ws, len(headers), row - 1, widths)
     return idx
+
+
+def load_2d_csv(filename: str) -> dict[str, dict[str, float]]:
+    """Read a DOSM 2D long-format CSV into {'YYYY-MM': {field_key: float}}."""
+    div_map = dict(DIV_TO_FIELD)
+    by_ym: dict[str, dict[str, float]] = defaultdict(dict)
+    with (RAW_DIR / filename).open("r", encoding="utf-8-sig", newline="") as f:
+        for row in csv.DictReader(f):
+            raw_val = row["index"].strip()
+            if raw_val == "":
+                continue
+            field = div_map.get(row["division"].strip())
+            if field:
+                by_ym[row["date"].strip()[:7]][field] = float(raw_val)
+    return dict(by_ym)
+
+
+def load_strata_csv(filename: str) -> dict[str, dict[str, dict[str, float]]]:
+    """Read cpi_2d_strata.csv into {strata: {'YYYY-MM': {field_key: float}}}."""
+    div_map = dict(DIV_TO_FIELD)
+    by_strata: dict[str, dict[str, dict[str, float]]] = defaultdict(lambda: defaultdict(dict))
+    with (RAW_DIR / filename).open("r", encoding="utf-8-sig", newline="") as f:
+        for row in csv.DictReader(f):
+            raw_val = row["index"].strip()
+            if raw_val == "":
+                continue
+            field = div_map.get(row["division"].strip())
+            if field:
+                by_strata[row["strata"].strip()][row["date"].strip()[:7]][field] = float(raw_val)
+    return {st: dict(ym_map) for st, ym_map in by_strata.items()}
+
+
+def compute_annual_from_monthly(by_ym: dict[str, dict[str, float]]) -> dict[str, dict[str, float]]:
+    """Compute annual mean indices (rounded to 2 d.p.) matching cpiDemographic.ts."""
+    by_yr_field: dict[int, dict[str, list[float]]] = defaultdict(lambda: defaultdict(list))
+    for ym, rec in by_ym.items():
+        yr = int(ym[:4])
+        for field, val in rec.items():
+            by_yr_field[yr][field].append(val)
+    out: dict[str, dict[str, float]] = {}
+    for yr in sorted(by_yr_field.keys()):
+        out[str(yr)] = {
+            field: round(mean(vals), 2) for field, vals in by_yr_field[yr].items()
+        }
+    return out
+
+
+def build_national_monthly_cpi_sheet(
+    wb: openpyxl.Workbook,
+    nat_monthly: dict[str, dict[str, float]],
+    latest_month_label: str,
+) -> int:
+    ws = wb.create_sheet("National Monthly CPI (2D)")
+    headers = ["Month"] + [label for _, label in CPI_2D_FIELDS]
+    months = sorted(nat_monthly.keys())
+    style_banner(
+        ws,
+        f"Malaysia National Monthly CPI by COICOP Division (Jan 1980 – {latest_month_label})",
+        f"Official OpenDOSM Monthly Headline CPI (cpi_2d.csv, Base 2010 = 100) across Overall CPI and 13 COICOP 2018 Divisions ({len(months)} months).",
+        headers,
+        header_hex="1D4ED8",
+        tab_hex="1D4ED8",
+        freeze_cell="C5",
+    )
+
+    row = 5
+    for idx, ym in enumerate(months):
+        fill = FILL_ZEBRA if idx % 2 == 1 else FILL_WHITE
+        rec = nat_monthly[ym]
+        write_data_cell(ws, row, 1, ym, fill=fill, font=FONT_BODY_BOLD, alignment=ALIGN_CENTER, number_format="@")
+        for col_offset, (key, _) in enumerate(CPI_2D_FIELDS, start=2):
+            write_data_cell(
+                ws,
+                row,
+                col_offset,
+                rec.get(key),
+                fill=fill,
+                font=FONT_BODY_BOLD if key == "total" else FONT_BODY,
+                alignment=ALIGN_RIGHT,
+                number_format="0.0",
+            )
+        ws.row_dimensions[row].height = 19
+        row += 1
+
+    widths = {1: 12, 2: 14}
+    for col_idx in range(3, len(headers) + 1):
+        widths[col_idx] = 20
+    finalize_data_sheet(ws, len(headers), row - 1, widths)
+    return len(months)
+
+
+def build_strata_lowincome_annual_sheet(
+    wb: openpyxl.Workbook,
+    groups: list[tuple[str, dict[str, dict[str, float]]]],
+    ytd_year: int,
+    ytd_label: str,
+) -> int:
+    ws = wb.create_sheet("Strata & Low-Income (2D)")
+    headers = ["Demographic Group", "Year", "Period Note"] + [label for _, label in CPI_2D_FIELDS]
+    style_banner(
+        ws,
+        "Malaysia Strata (Urban / Rural) & Low-Income Household CPI — Annual Averages (2010 – 2026)",
+        f"Official OpenDOSM CPI (Base 2010 = 100) for Urban (Bandar), Rural (Luar Bandar), and Low-Income Households (< RM 3,000/month) ({ytd_year} = {ytd_label}).",
+        headers,
+        header_hex="0F766E",
+        tab_hex="0F766E",
+        freeze_cell="D5",
+    )
+
+    row = 5
+    idx = 0
+    for group_label, dataset in groups:
+        for yr in sorted(int(y) for y in dataset.keys()):
+            fill = FILL_ZEBRA if idx % 2 == 1 else FILL_WHITE
+            rec = dataset[str(yr)]
+            period_note = ytd_label if yr == ytd_year else "Full Year"
+            write_data_cell(ws, row, 1, group_label, fill=fill, font=FONT_BODY_BOLD, alignment=ALIGN_LEFT)
+            write_data_cell(ws, row, 2, yr, fill=fill, alignment=ALIGN_CENTER, number_format="0")
+            write_data_cell(ws, row, 3, period_note, fill=fill, alignment=ALIGN_CENTER)
+            for col_offset, (key, _) in enumerate(CPI_2D_FIELDS, start=4):
+                write_data_cell(
+                    ws,
+                    row,
+                    col_offset,
+                    rec.get(key),
+                    fill=fill,
+                    font=FONT_BODY_BOLD if key == "total" else FONT_BODY,
+                    alignment=ALIGN_RIGHT,
+                    number_format="0.00",
+                )
+            ws.row_dimensions[row].height = 19
+            row += 1
+            idx += 1
+
+    widths = {1: 26, 2: 10, 3: 16, 4: 14}
+    for col_idx in range(5, len(headers) + 1):
+        widths[col_idx] = 20
+    finalize_data_sheet(ws, len(headers), row - 1, widths)
+    return idx
+
+
+def build_strata_monthly_cpi_sheet(
+    wb: openpyxl.Workbook,
+    strata_monthly: dict[str, dict[str, dict[str, float]]],
+    latest_month_label: str,
+) -> int:
+    ws = wb.create_sheet("Strata Monthly CPI (2D)")
+    headers = ["Strata", "Month"] + [label for _, label in CPI_2D_FIELDS]
+    style_banner(
+        ws,
+        f"Malaysia Monthly CPI by Strata — Urban & Rural (Jan 2010 – {latest_month_label})",
+        "Official OpenDOSM Monthly CPI by Strata (cpi_2d_strata.csv, Base 2010 = 100) for Urban (Bandar) and Rural (Luar Bandar) across 13 Divisions.",
+        headers,
+        header_hex="0F766E",
+        tab_hex="0F766E",
+        freeze_cell="D5",
+    )
+
+    row = 5
+    idx = 0
+    for strata_key, strata_label in [("urban", "Urban (Bandar)"), ("rural", "Rural (Luar Bandar)")]:
+        by_ym = strata_monthly[strata_key]
+        for ym in sorted(by_ym.keys()):
+            fill = FILL_ZEBRA if idx % 2 == 1 else FILL_WHITE
+            rec = by_ym[ym]
+            write_data_cell(ws, row, 1, strata_label, fill=fill, font=FONT_BODY_BOLD, alignment=ALIGN_LEFT)
+            write_data_cell(ws, row, 2, ym, fill=fill, alignment=ALIGN_CENTER, number_format="@")
+            for col_offset, (key, _) in enumerate(CPI_2D_FIELDS, start=3):
+                write_data_cell(
+                    ws,
+                    row,
+                    col_offset,
+                    rec.get(key),
+                    fill=fill,
+                    font=FONT_BODY_BOLD if key == "total" else FONT_BODY,
+                    alignment=ALIGN_RIGHT,
+                    number_format="0.0",
+                )
+            ws.row_dimensions[row].height = 19
+            row += 1
+            idx += 1
+
+    widths = {1: 22, 2: 12, 3: 14}
+    for col_idx in range(4, len(headers) + 1):
+        widths[col_idx] = 20
+    finalize_data_sheet(ws, len(headers), row - 1, widths)
+    return idx
+
+
+def build_lowincome_monthly_cpi_sheet(
+    wb: openpyxl.Workbook,
+    lowinc_monthly: dict[str, dict[str, float]],
+    latest_month_label: str,
+) -> int:
+    ws = wb.create_sheet("Low-Income Monthly CPI (2D)")
+    headers = ["Month"] + [label for _, label in CPI_2D_FIELDS]
+    months = sorted(lowinc_monthly.keys())
+    style_banner(
+        ws,
+        f"Malaysia Monthly CPI for Low-Income Households (< RM 3,000/mo) (Jan 2010 – {latest_month_label})",
+        f"Official OpenDOSM Low-Income CPI (cpi_2d_lowincome.csv, Base 2010 = 100) for households earning under RM 3,000/month ({len(months)} months).",
+        headers,
+        header_hex="0F766E",
+        tab_hex="0F766E",
+        freeze_cell="C5",
+    )
+
+    row = 5
+    for idx, ym in enumerate(months):
+        fill = FILL_ZEBRA if idx % 2 == 1 else FILL_WHITE
+        rec = lowinc_monthly[ym]
+        write_data_cell(ws, row, 1, ym, fill=fill, font=FONT_BODY_BOLD, alignment=ALIGN_CENTER, number_format="@")
+        for col_offset, (key, _) in enumerate(CPI_2D_FIELDS, start=2):
+            write_data_cell(
+                ws,
+                row,
+                col_offset,
+                rec.get(key),
+                fill=fill,
+                font=FONT_BODY_BOLD if key == "total" else FONT_BODY,
+                alignment=ALIGN_RIGHT,
+                number_format="0.0",
+            )
+        ws.row_dimensions[row].height = 19
+        row += 1
+
+    widths = {1: 12, 2: 14}
+    for col_idx in range(3, len(headers) + 1):
+        widths[col_idx] = 20
+    finalize_data_sheet(ws, len(headers), row - 1, widths)
+    return len(months)
+
+
+def build_core_monthly_cpi_sheet(
+    wb: openpyxl.Workbook,
+    core_monthly: dict[str, dict[str, float]],
+    latest_month_label: str,
+) -> int:
+    ws = wb.create_sheet("Core Monthly CPI (2D)")
+    core_headers = [
+        "02 Alcoholic Beverages & Tobacco (Excluded)" if key == "alcoholTobacco" else label
+        for key, label in CPI_2D_FIELDS
+    ]
+    headers = ["Month"] + core_headers
+    months = sorted(core_monthly.keys())
+    style_banner(
+        ws,
+        f"Malaysia Monthly Core CPI by COICOP Division (Jan 2018 – {latest_month_label})",
+        f"Official OpenDOSM Core CPI (cpi_2d_core.csv, Base 2010 = 100). Excludes volatile fresh food & price-administered items; Division 02 is excluded by DOSM ({len(months)} months).",
+        headers,
+        header_hex="B45309",
+        tab_hex="B45309",
+        freeze_cell="C5",
+    )
+
+    row = 5
+    for idx, ym in enumerate(months):
+        fill = FILL_ZEBRA if idx % 2 == 1 else FILL_WHITE
+        rec = core_monthly[ym]
+        write_data_cell(ws, row, 1, ym, fill=fill, font=FONT_BODY_BOLD, alignment=ALIGN_CENTER, number_format="@")
+        for col_offset, (key, _) in enumerate(CPI_2D_FIELDS, start=2):
+            val = rec.get(key)
+            write_data_cell(
+                ws,
+                row,
+                col_offset,
+                val,
+                fill=fill,
+                font=FONT_BODY_BOLD if key == "total" else FONT_BODY,
+                alignment=ALIGN_RIGHT,
+                number_format="0.0",
+            )
+        ws.row_dimensions[row].height = 19
+        row += 1
+
+    widths = {1: 12, 2: 14}
+    for col_idx in range(3, len(headers) + 1):
+        widths[col_idx] = 20
+    finalize_data_sheet(ws, len(headers), row - 1, widths)
+    return len(months)
 
 
 def build_big_mac_sheet(wb: openpyxl.Workbook, big_mac: dict[str, float]) -> int:
@@ -787,6 +1088,8 @@ def build_overview_sheet(
     notes = [
         ("2026 Partial-Year YTD", f"All 2026 annual CPI figures reflect Year-to-Date averages from Jan to {latest_month_label} (10 months). Full-year 2026 figures will be updated after Dec 2026 release."),
         ("COICOP 2018 Reclassification", "Starting Jan 2024, DOSM expanded from 12 to 13 Divisions: Division 12 is Insurance & Financial Services (from 2010), and Division 13 is Personal Care, Social Protection & Miscellaneous Goods & Services."),
+        ("Core CPI vs. Headline CPI", "Core CPI (Indeks Teras, Jan 2018 onwards) strips out volatile fresh food and price-administered items (e.g. subsidized petrol, electricity/water tariffs). Division 02 (Alcoholic Beverages & Tobacco) is fully excluded by DOSM."),
+        ("Strata & Low-Income CPI", "Strata CPI splits National CPI into Urban (Bandar) and Rural (Luar Bandar) from Jan 2010. Low-Income CPI tracks expenditure patterns of households earning below RM 3,000/month from Jan 2010."),
         ("Detailed 3D/4D/5D Scope", "3-Digit Groups (47), 4-Digit Classes (101), and 5-Digit Subclasses (181) are published by DOSM at the National Malaysia level only. 20 newer series begin in 2016, 2018, or 2024."),
         ("Calculation Formulas", "CPI & Big Mac calculations use Equivalent Value = Value_1 * (CPI_2 / CPI_1). General Inflation (1960–2025) compounds annual percentage rates year-by-year."),
     ]
@@ -809,6 +1112,10 @@ def build_overview_sheet(
 
     sources = [
         ("OpenDOSM — Annual CPI (2D)", "https://open.dosm.gov.my/data-catalogue/cpi_annual", "National Headline & 13 Divisions (1960–2025)"),
+        ("data.gov.my — Monthly Headline CPI (cpi_headline)", "https://data.gov.my/data-catalogue/cpi_headline", "National Monthly Headline CPI & 13 Divisions (1980–2026)"),
+        ("data.gov.my — Monthly Core CPI (cpi_core)", "https://data.gov.my/data-catalogue/cpi_core", "National Monthly Core CPI excluding volatile/administered items (2018–2026)"),
+        ("data.gov.my — Monthly Strata CPI (cpi_strata)", "https://data.gov.my/data-catalogue/cpi_strata", "Urban (Bandar) & Rural (Luar Bandar) Monthly CPI across 13 Divisions (2010–2026)"),
+        ("data.gov.my — Low-Income CPI (cpi_lowincome)", "https://data.gov.my/data-catalogue/cpi_lowincome", "Monthly CPI for Low-Income Households earning < RM 3,000/month (2010–2026)"),
         ("OpenDOSM — Monthly State CPI (2D)", "https://open.dosm.gov.my/data-catalogue/cpi_state", "16 Malaysian States & Federal Territories (2010–2026)"),
         ("data.gov.my — CPI by 3-Digit Group (cpi_3d)", "https://data.gov.my/data-catalogue/cpi_3d", "47 National 3-Digit Groups (2010–2026)"),
         ("data.gov.my — CPI by 4-Digit Class (cpi_4d)", "https://data.gov.my/data-catalogue/cpi_4d", "101 National 4-Digit Classes (2010–2026)"),
@@ -876,10 +1183,20 @@ def main() -> None:
     ytd_label = f"Jan–{latest_month_dt.strftime('%b')} YTD"
     latest_month_label = latest_month_dt.strftime("%b %Y")
 
+    nat_monthly = load_2d_csv("cpi_2d.csv")
+    core_monthly = load_2d_csv("cpi_2d_core.csv")
+    strata_monthly = load_strata_csv("cpi_2d_strata.csv")
+    lowinc_monthly = load_2d_csv("cpi_2d_lowincome.csv")
+
+    urban_annual = compute_annual_from_monthly(strata_monthly["urban"])
+    rural_annual = compute_annual_from_monthly(strata_monthly["rural"])
+    lowinc_annual = compute_annual_from_monthly(lowinc_monthly)
+
     wb = openpyxl.Workbook()
 
     gen_cnt = build_general_inflation_sheet(wb, inflation_data)
     nat_cnt = build_national_cpi_sheet(wb, cpi_malaysia, ytd_year, ytd_label)
+    nat_m_cnt = build_national_monthly_cpi_sheet(wb, nat_monthly, latest_month_label)
     reg_cnt = build_regional_cpi_sheet(
         wb,
         [
@@ -889,6 +1206,19 @@ def main() -> None:
         ],
     )
     st_cnt = build_state_cpi_sheet(wb, cpi_states, ytd_year, ytd_label)
+    demo_ann_cnt = build_strata_lowincome_annual_sheet(
+        wb,
+        [
+            ("Urban (Bandar)", urban_annual),
+            ("Rural (Luar Bandar)", rural_annual),
+            ("Low-Income (< RM 3,000)", lowinc_annual),
+        ],
+        ytd_year,
+        ytd_label,
+    )
+    strata_m_cnt = build_strata_monthly_cpi_sheet(wb, strata_monthly, latest_month_label)
+    lowinc_m_cnt = build_lowincome_monthly_cpi_sheet(wb, lowinc_monthly, latest_month_label)
+    core_m_cnt = build_core_monthly_cpi_sheet(wb, core_monthly, latest_month_label)
     bm_cnt = build_big_mac_sheet(wb, big_mac)
     dict_cnt = build_mcoicop_dict_sheet(wb, tree)
     ann_cnt = build_detailed_annual_sheet(wb, tree, annual_data)
@@ -901,14 +1231,19 @@ def main() -> None:
     contents_rows = [
         ("General Inflation", "Simple", "Malaysia (National)", "1960 – 2025", f"{gen_cnt} years", "Annual headline inflation rates (%) and compounded price index (1960 = 100)"),
         ("National CPI (2D)", "Simple", "Malaysia (National)", "1960 – 2026", f"{nat_cnt} years", "National Overall CPI + 13 COICOP 2018 Divisions (2026 = Jan–Oct YTD)"),
+        ("National Monthly CPI (2D)", "Simple", "Malaysia (National)", f"Jan 1980 – {latest_month_label}", f"{nat_m_cnt} months", "Monthly National Headline CPI + 13 COICOP 2018 Divisions (cpi_2d.csv)"),
         ("Regional CPI (2D)", "Simple", "3 Macro Regions", "2000 – 2025", f"{reg_cnt} rows", "Semenanjung, Sabah & Labuan, and Sarawak CPI across 13 Divisions"),
         ("State CPI (2D)", "Simple", "16 States & FTs", "2010 – 2026", f"{st_cnt} rows", "All 16 Malaysian States & Federal Territories across 13 Divisions"),
+        ("Strata & Low-Income (2D)", "Simple", "Urban / Rural / <RM3k", "2010 – 2026", f"{demo_ann_cnt} rows", "Annual average CPI for Urban (Bandar), Rural (Luar Bandar), and Low-Income (< RM 3,000/mo)"),
+        ("Strata Monthly CPI (2D)", "Simple", "Urban & Rural", f"Jan 2010 – {latest_month_label}", f"{strata_m_cnt} rows", "Monthly Urban (Bandar) & Rural (Luar Bandar) CPI across 13 Divisions (cpi_2d_strata.csv)"),
+        ("Low-Income Monthly CPI (2D)", "Simple", "Households < RM 3,000", f"Jan 2010 – {latest_month_label}", f"{lowinc_m_cnt} months", "Monthly Low-Income Household CPI across 13 Divisions (cpi_2d_lowincome.csv)"),
+        ("Core Monthly CPI (2D)", "Simple", "Malaysia (National)", f"Jan 2018 – {latest_month_label}", f"{core_m_cnt} months", "Monthly Core CPI excluding volatile fresh food & administered items (cpi_2d_core.csv)"),
         ("Big Mac Index", "Simple", "Malaysia (National)", f"{bm_years[0]} – {bm_years[-1]}", f"{bm_cnt} years", "Historical Malaysian Big Mac menu price (RM) and YoY change"),
         ("MCOICOP Dictionary", "Detailed", "Classification Tree", "COICOP 2018", f"{dict_cnt} items", "EN & BM names and hierarchy for 13 Divisions + 329 3D/4D/5D categories"),
         ("Detailed Annual (3D-5D)", "Detailed", "Malaysia (National)", "2010 – 2026", f"{ann_cnt} series", "Overall benchmark + 329 Group/Class/Subclass annual average indices"),
-        ("Detailed Monthly 3D", "Detailed", "Malaysia (National)", "Jan 2010 – Oct 2026", f"{m3_cnt} × 202m", "Overall benchmark + 47 3-Digit Group monthly CPI indices"),
-        ("Detailed Monthly 4D", "Detailed", "Malaysia (National)", "Jan 2010 – Oct 2026", f"{m4_cnt} × 202m", "Overall benchmark + 101 4-Digit Class monthly CPI indices"),
-        ("Detailed Monthly 5D", "Detailed", "Malaysia (National)", "Jan 2010 – Oct 2026", f"{m5_cnt} × 202m", "Overall benchmark + 181 5-Digit Subclass monthly CPI indices"),
+        ("Detailed Monthly 3D", "Detailed", "Malaysia (National)", f"Jan 2010 – {latest_month_label}", f"{m3_cnt} × 202m", "Overall benchmark + 47 3-Digit Group monthly CPI indices"),
+        ("Detailed Monthly 4D", "Detailed", "Malaysia (National)", f"Jan 2010 – {latest_month_label}", f"{m4_cnt} × 202m", "Overall benchmark + 101 4-Digit Class monthly CPI indices"),
+        ("Detailed Monthly 5D", "Detailed", "Malaysia (National)", f"Jan 2010 – {latest_month_label}", f"{m5_cnt} × 202m", "Overall benchmark + 181 5-Digit Subclass monthly CPI indices"),
     ]
 
     build_overview_sheet(wb, contents_rows, latest_month_label)

@@ -1,15 +1,63 @@
-import { 
-  cpiMalaysia, 
-  cpiSabahLabuan, 
-  cpiSarawak, 
-  cpiSemenanjung, 
+import { reactive } from 'vue'
+import {
+  cpiCore,
+  cpiLowIncome,
+  cpiMalaysia,
+  cpiRural,
+  cpiSabahLabuan,
+  cpiSarawak,
+  cpiSemenanjung,
   cpiStates,
-  inflation 
+  cpiUrban,
+  inflation,
 } from "../assets/data"
 import { bigMacIndex } from "@/assets/data/misc/bigMacIndex"
 
+import { ChartPoint } from "@/types/chart"
 import { InflationType } from "@/types/InflatitonTypeEnum"
 import { MalaysiaPart } from "@/types/malaysiaPartEnum"
+
+export type SimpleGranularity = 'y' | 'm'
+
+export const SIMPLE_MONTH_NAMES = [
+  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+] as const
+
+export interface SimpleMonthlyMeta {
+  minMonth: string
+  maxMonth: string
+  ytdYear: number
+  ytdMonths: number
+  dates: string[]
+}
+
+type MonthlyTuple = [number, number[]]
+
+interface SimpleMonthlyDataset {
+  meta: SimpleMonthlyMeta
+  malaysia: Record<string, MonthlyTuple>
+  urban: Record<string, MonthlyTuple>
+  rural: Record<string, MonthlyTuple>
+  lowIncome: Record<string, MonthlyTuple>
+}
+
+export const SIMPLE_YTD_YEAR = 2026
+export const SIMPLE_YTD_MONTHS = 10
+
+const simpleMonthlyLoadState = reactive<{
+  loaded: boolean
+  loading: boolean
+  error: string | null
+}>({
+  loaded: false,
+  loading: false,
+  error: null,
+})
+
+let cachedSimpleMonthly: SimpleMonthlyDataset | null = null
+let cachedSimpleDateIndex: Map<string, number> | null = null
+let pendingSimpleMonthlyPromise: Promise<SimpleMonthlyDataset> | null = null
 
 const inflationYears = Object.keys(inflation).map(x => parseInt(x))
 const beginYear = inflationYears[0]
@@ -79,6 +127,12 @@ const getCPIData = (part: MalaysiaPart): CPIDataset => {
     cpiData = cpiSabahLabuan
   } else if (part === MalaysiaPart.Sarawak) {
     cpiData = cpiSarawak
+  } else if (part === MalaysiaPart.Urban) {
+    cpiData = cpiUrban
+  } else if (part === MalaysiaPart.Rural) {
+    cpiData = cpiRural
+  } else if (part === MalaysiaPart.LowIncome) {
+    cpiData = cpiLowIncome
   } else if (cpiStates[part]) {
     cpiData = cpiStates[part]!
   } else {
@@ -86,6 +140,25 @@ const getCPIData = (part: MalaysiaPart): CPIDataset => {
   }
 
   return cpiData
+}
+
+export const isNationalOnlyType = (type: InflationType): boolean => {
+  return (
+    type === InflationType.General ||
+    type === InflationType.BigMac ||
+    type === InflationType.CoreCPI
+  )
+}
+
+export const supportsMonthlyMode = (type: InflationType, part: MalaysiaPart): boolean => {
+  if (type === InflationType.CoreCPI) return true
+  if (type === InflationType.General || type === InflationType.BigMac) return false
+  return (
+    part === MalaysiaPart.Malaysia ||
+    part === MalaysiaPart.Urban ||
+    part === MalaysiaPart.Rural ||
+    part === MalaysiaPart.LowIncome
+  )
 }
 
 export const getCPI = (year1: number, year2: number, type: InflationType, part: MalaysiaPart): {year1?: number, year2?: number} => {
@@ -97,8 +170,12 @@ export const getCPI = (year1: number, year2: number, type: InflationType, part: 
       year1: year1Cpi,
       year2: year2Cpi
     }
-  }
-  else {
+  } else if (type === InflationType.CoreCPI) {
+    return {
+      year1: cpiCore[year1],
+      year2: cpiCore[year2]
+    }
+  } else {
     const cpiData = getCPIData(part)
 
     const year1Cpi = cpiData[year1]?.[type]
@@ -141,6 +218,11 @@ export const getAvailableYearRange = (
 
   if (type === InflationType.BigMac) {
     const years = Object.keys(bigMacIndex).map(Number).sort((a, b) => a - b)
+    return years.length ? { min: years[0], max: years[years.length - 1] } : null
+  }
+
+  if (type === InflationType.CoreCPI) {
+    const years = Object.keys(cpiCore).map(Number).sort((a, b) => a - b)
     return years.length ? { min: years[0], max: years[years.length - 1] } : null
   }
 
@@ -187,7 +269,11 @@ export const getCPISeries = (
 
   for (let y = startYear; y <= endYear; y++) {
     const cpiVal =
-      type === InflationType.BigMac ? bigMacIndex[y] : getCPIData(part)[y]?.[type]
+      type === InflationType.BigMac
+        ? bigMacIndex[y]
+        : type === InflationType.CoreCPI
+          ? cpiCore[y]
+          : getCPIData(part)[y]?.[type]
 
     if (cpiVal === undefined) continue
 
@@ -272,4 +358,225 @@ export const getGeneralInflationSeries = (
   }
 
   return reversedPoints.reverse()
+}
+
+export const formatSimpleYearMonth = (year: number, month: number): string => {
+  const m = String(month).padStart(2, '0')
+  return `${year}-${m}`
+}
+
+export const formatSimplePeriodShort = (year: number, month: number): string => {
+  const name = SIMPLE_MONTH_NAMES[month - 1] ?? ''
+  return `${name} ${year}`
+}
+
+export const getSimpleMonthlyLoadState = () => simpleMonthlyLoadState
+
+export const getSimpleMonthlyMeta = (): Omit<SimpleMonthlyMeta, 'dates'> => {
+  if (cachedSimpleMonthly) {
+    const { minMonth, maxMonth, ytdYear, ytdMonths } = cachedSimpleMonthly.meta
+    return { minMonth, maxMonth, ytdYear, ytdMonths }
+  }
+  return {
+    minMonth: '1980-01',
+    maxMonth: formatSimpleYearMonth(SIMPLE_YTD_YEAR, SIMPLE_YTD_MONTHS),
+    ytdYear: SIMPLE_YTD_YEAR,
+    ytdMonths: SIMPLE_YTD_MONTHS,
+  }
+}
+
+export const loadSimpleMonthlyData = async (): Promise<SimpleMonthlyDataset> => {
+  if (cachedSimpleMonthly) return cachedSimpleMonthly
+  if (pendingSimpleMonthlyPromise) return pendingSimpleMonthlyPromise
+
+  simpleMonthlyLoadState.loading = true
+  simpleMonthlyLoadState.error = null
+
+  pendingSimpleMonthlyPromise = import('@/assets/data/monthly/cpiSimpleMonthly.json')
+    .then((mod) => {
+      const payload = (mod.default ?? mod) as unknown as SimpleMonthlyDataset
+      cachedSimpleMonthly = payload
+      cachedSimpleDateIndex = new Map(payload.meta.dates.map((ym, idx) => [ym, idx]))
+      simpleMonthlyLoadState.loaded = true
+      simpleMonthlyLoadState.loading = false
+      return payload
+    })
+    .catch((err) => {
+      simpleMonthlyLoadState.loading = false
+      simpleMonthlyLoadState.error =
+        err instanceof Error ? err.message : 'Failed to load monthly CPI dataset'
+      pendingSimpleMonthlyPromise = null
+      throw err
+    })
+
+  return pendingSimpleMonthlyPromise
+}
+
+const getMonthlyGroupKey = (
+  type: InflationType,
+  part: MalaysiaPart
+): 'malaysia' | 'urban' | 'rural' | 'lowIncome' | null => {
+  if (type === InflationType.CoreCPI) return 'malaysia'
+  if (part === MalaysiaPart.Malaysia) return 'malaysia'
+  if (part === MalaysiaPart.Urban) return 'urban'
+  if (part === MalaysiaPart.Rural) return 'rural'
+  if (part === MalaysiaPart.LowIncome) return 'lowIncome'
+  return null
+}
+
+const getMonthlyTuple = (type: InflationType, part: MalaysiaPart): MonthlyTuple | undefined => {
+  if (!cachedSimpleMonthly) return undefined
+  const groupKey = getMonthlyGroupKey(type, part)
+  if (!groupKey) return undefined
+  return cachedSimpleMonthly[groupKey][type]
+}
+
+const lookupMonthlyTupleValue = (tuple: MonthlyTuple | undefined, ym: string): number | undefined => {
+  if (!tuple || !cachedSimpleDateIndex) return undefined
+  const idx = cachedSimpleDateIndex.get(ym)
+  if (idx === undefined) return undefined
+  const [startIdx, values] = tuple
+  const rel = idx - startIdx
+  if (rel < 0 || rel >= values.length) return undefined
+  return values[rel]
+}
+
+export interface AvailableMonthRange {
+  minYear: number
+  minMonth: number
+  maxYear: number
+  maxMonth: number
+  minYm: string
+  maxYm: string
+}
+
+/**
+ * Returns the inclusive monthly availability range for a monthly-capable Simple selection.
+ * Works synchronously before the lazy monthly JSON resolves and uses exact tuple bounds once loaded.
+ */
+export const getAvailableMonthRange = (
+  type: InflationType,
+  part: MalaysiaPart
+): AvailableMonthRange | null => {
+  if (!supportsMonthlyMode(type, part)) return null
+
+  const meta = getSimpleMonthlyMeta()
+  let minYm: string
+  let maxYm = meta.maxMonth
+
+  if (cachedSimpleMonthly) {
+    const tuple = getMonthlyTuple(type, part)
+    if (!tuple || tuple[1].length === 0) return null
+    minYm = cachedSimpleMonthly.meta.dates[tuple[0]]
+    maxYm = cachedSimpleMonthly.meta.dates[tuple[0] + tuple[1].length - 1]
+  } else if (type === InflationType.CoreCPI) {
+    minYm = '2018-01'
+  } else if (
+    part === MalaysiaPart.Urban ||
+    part === MalaysiaPart.Rural ||
+    part === MalaysiaPart.LowIncome
+  ) {
+    minYm = '2010-01'
+  } else if (type === InflationType.Insurance) {
+    minYm = '2010-01'
+  } else if (
+    type === InflationType.Communication ||
+    type === InflationType.Education ||
+    type === InflationType.RestaurantHotels ||
+    type === InflationType.Misc
+  ) {
+    minYm = '2003-01'
+  } else {
+    minYm = '1980-01'
+  }
+
+  const [minYear, minMonth] = minYm.split('-').map(Number)
+  const [maxYear, maxMonth] = maxYm.split('-').map(Number)
+  return { minYear, minMonth, maxYear, maxMonth, minYm, maxYm }
+}
+
+export const getMonthlyCPI = (
+  year1: number,
+  month1: number,
+  year2: number,
+  month2: number,
+  type: InflationType,
+  part: MalaysiaPart
+): { cpi1?: number; cpi2?: number; rate?: number } => {
+  if (!cachedSimpleMonthly || !supportsMonthlyMode(type, part)) return {}
+  if (!Number.isInteger(year1) || !Number.isInteger(year2)) return {}
+  if (!Number.isInteger(month1) || !Number.isInteger(month2)) return {}
+
+  const tuple = getMonthlyTuple(type, part)
+  const ym1 = formatSimpleYearMonth(year1, month1)
+  const ym2 = formatSimpleYearMonth(year2, month2)
+  const cpi1 = lookupMonthlyTupleValue(tuple, ym1)
+  const cpi2 = lookupMonthlyTupleValue(tuple, ym2)
+
+  if (cpi1 === undefined || cpi2 === undefined || cpi1 === 0) {
+    return { cpi1, cpi2 }
+  }
+  return { cpi1, cpi2, rate: cpi2 / cpi1 }
+}
+
+export const getMonthlyCPISeries = (
+  year1: number,
+  month1: number,
+  year2: number,
+  month2: number,
+  value1: number,
+  type: InflationType,
+  part: MalaysiaPart
+): ChartPoint[] => {
+  if (!cachedSimpleMonthly || !cachedSimpleDateIndex || !supportsMonthlyMode(type, part)) {
+    return []
+  }
+  const endpoints = getMonthlyCPI(year1, month1, year2, month2, type, part)
+  if (endpoints.cpi1 === undefined || endpoints.cpi2 === undefined || endpoints.cpi1 === 0) {
+    return []
+  }
+
+  const ym1 = formatSimpleYearMonth(year1, month1)
+  const ym2 = formatSimpleYearMonth(year2, month2)
+  const idx1 = cachedSimpleDateIndex.get(ym1)
+  const idx2 = cachedSimpleDateIndex.get(ym2)
+  if (idx1 === undefined || idx2 === undefined) return []
+
+  const tuple = getMonthlyTuple(type, part)
+  if (!tuple) return []
+  const [startIdx, values] = tuple
+
+  const minIdx = Math.min(idx1, idx2)
+  const maxIdx = Math.max(idx1, idx2)
+  const baseVal = Number.isFinite(value1) ? value1 : 0
+  const dates = cachedSimpleMonthly.meta.dates
+  const points: ChartPoint[] = []
+
+  for (let i = minIdx; i <= maxIdx; i++) {
+    const rel = i - startIdx
+    if (rel < 0 || rel >= values.length) continue
+    const cpiVal = values[rel]
+    const ym = dates[i]
+    const [yrStr, moStr] = ym.split('-')
+    const yr = Number(yrStr)
+    const mo = Number(moStr)
+
+    // True 12-month YoY when available within series
+    const prevYrRel = rel - 12
+    const yoyPct =
+      prevYrRel >= 0 && values[prevYrRel] !== 0
+        ? ((cpiVal - values[prevYrRel]) / values[prevYrRel]) * 100
+        : undefined
+
+    points.push({
+      key: ym,
+      label: formatSimplePeriodShort(yr, mo),
+      tickLabel: formatSimplePeriodShort(yr, mo),
+      value: baseVal * (cpiVal / endpoints.cpi1),
+      metric: cpiVal,
+      yoyPct,
+    })
+  }
+
+  return points
 }
