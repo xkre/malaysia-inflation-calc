@@ -4,5 +4,9 @@ dist
 dist-ssr
 *.local
 .idea
+.vs/
+__pycache__/
 .~lock*
 public/Web.config
+public/data/pricecatcher/
+src/raw_data/pricecatcher_cache/

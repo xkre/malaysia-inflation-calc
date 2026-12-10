@@ -5,7 +5,15 @@ on:
     branches: [ main ]
   pull_request:
     branches: [ main ]
+  schedule:
+    # Weekly refresh every Tuesday 03:00 MYT (Monday 19:00 UTC), after KPDN's Monday sweep
+    - cron: '0 19 * * 1'
   workflow_dispatch:
+    inputs:
+      refresh_pricecatcher:
+        description: 'Re-fetch latest OpenDOSM PriceCatcher data & rebuild shards'
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -13,6 +21,9 @@ permissions:
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
+
+env:
+  PRICECATCHER_RELEASE_TAG: pricecatcher-cache
 
 jobs:
   build:
@@ -32,9 +43,125 @@ jobs:
           npm ci
           npm run build
 
+      - name: Restore Prebuilt PriceCatcher Shards (Fast Path on Code Push)
+        id: pc_fast
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          FORCE_REFRESH="false"
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            FORCE_REFRESH="true"
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.refresh_pricecatcher }}" != "false" ]; then
+            FORCE_REFRESH="true"
+          fi
+
+          if [ "$FORCE_REFRESH" = "true" ]; then
+            echo "Scheduled or manual PriceCatcher refresh requested; will rebuild shards."
+            echo "needs_rebuild=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          mkdir -p /tmp/pc-release dist/data/pricecatcher
+          if gh release download "$PRICECATCHER_RELEASE_TAG" \
+            --pattern "pricecatcher-shards.tar.gz" \
+            --dir /tmp/pc-release \
+            --clobber; then
+            tar -xzf /tmp/pc-release/pricecatcher-shards.tar.gz -C dist/data/pricecatcher
+            if [ -f dist/data/pricecatcher/meta.json ] && [ -f dist/data/pricecatcher/regions.json.gz ]; then
+              echo "Restored cached PriceCatcher shards from release $PRICECATCHER_RELEASE_TAG."
+              echo "needs_rebuild=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+
+          echo "No cached PriceCatcher shards release found; falling back to full rebuild."
+          echo "needs_rebuild=true" >> "$GITHUB_OUTPUT"
+
+      - name: Setup Python for PriceCatcher Shard Build
+        if: github.event_name != 'pull_request' && steps.pc_fast.outputs.needs_rebuild == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: 'scripts/requirements-pricecatcher.txt'
+
+      - name: Install PriceCatcher Python Dependencies
+        if: github.event_name != 'pull_request' && steps.pc_fast.outputs.needs_rebuild == 'true'
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r scripts/requirements-pricecatcher.txt
+
+      - name: Restore Monthly Cache & Generate PriceCatcher Shards
+        if: github.event_name != 'pull_request' && steps.pc_fast.outputs.needs_rebuild == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/pc-cache src/raw_data/pricecatcher_cache dist/data/pricecatcher
+          if gh release download "$PRICECATCHER_RELEASE_TAG" \
+            --pattern "pricecatcher-monthly-cache.tar.gz" \
+            --dir /tmp/pc-cache \
+            --clobber; then
+            echo "Restored monthly PriceCatcher cache from release $PRICECATCHER_RELEASE_TAG."
+            tar -xzf /tmp/pc-cache/pricecatcher-monthly-cache.tar.gz -C src/raw_data/pricecatcher_cache
+          else
+            echo "No monthly cache release found yet; performing cold-start full aggregation."
+          fi
+
+          python scripts/generate_pricecatcher_shards.py \
+            --cache-dir src/raw_data/pricecatcher_cache \
+            --out-dir dist/data/pricecatcher \
+            --refresh-latest 2
+
+          test -f dist/data/pricecatcher/meta.json
+          test -f dist/data/pricecatcher/lookup_item.json
+          test -f dist/data/pricecatcher/lookup_premise.json
+          test -f dist/data/pricecatcher/regions.json.gz
+
+      - name: Update PriceCatcher Cache Release
+        if: github.event_name != 'pull_request' && steps.pc_fast.outputs.needs_rebuild == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/pc-upload
+          tar -czf /tmp/pc-upload/pricecatcher-monthly-cache.tar.gz -C src/raw_data/pricecatcher_cache .
+          tar -czf /tmp/pc-upload/pricecatcher-shards.tar.gz -C dist/data/pricecatcher .
+
+          NOTES=$(python - <<'PY'
+          import json
+          meta = json.load(open("dist/data/pricecatcher/meta.json", encoding="utf-8"))
+          print(
+              "Automated rolling cache for KPDN / OpenDOSM PriceCatcher shards (keeps `main` clean of binary data).\n\n"
+              f"- **Coverage:** `{meta['minMonth']}` → `{meta['maxMonth']}` ({len(meta['dates'])} months)\n"
+              f"- **Premises:** {meta['premiseCount']:,} across {meta['districtCount']} districts\n"
+              f"- **Items:** {meta['itemCount']:,}\n"
+              f"- **Generated (UTC):** `{meta['generatedAt']}`"
+          )
+          PY
+          )
+
+          if gh release view "$PRICECATCHER_RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$PRICECATCHER_RELEASE_TAG" \
+              /tmp/pc-upload/pricecatcher-monthly-cache.tar.gz \
+              /tmp/pc-upload/pricecatcher-shards.tar.gz \
+              --clobber
+            gh release edit "$PRICECATCHER_RELEASE_TAG" \
+              --title "PriceCatcher Monthly Cache" \
+              --notes "$NOTES"
+          else
+            gh release create "$PRICECATCHER_RELEASE_TAG" \
+              /tmp/pc-upload/pricecatcher-monthly-cache.tar.gz \
+              /tmp/pc-upload/pricecatcher-shards.tar.gz \
+              --title "PriceCatcher Monthly Cache" \
+              --notes "$NOTES" \
+              --prerelease \
+              --latest=false
+          fi
+
       - name: Deploy to GitHub Pages
         if: github.event_name != 'pull_request'
         uses: JamesIves/github-pages-deploy-action@v4
         with:
           branch: gh-pages
           folder: dist
+          single-commit: true

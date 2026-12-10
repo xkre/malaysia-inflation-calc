@@ -26,18 +26,18 @@
       Detailed
     </router-link>
 
-    <button
-      type="button"
-      disabled
-      aria-disabled="true"
-      title="Advanced calculator coming soon"
-      class="text-center py-2 px-2 sm:px-3 rounded-md text-sm font-medium text-gray-400 dark:text-gray-500 cursor-not-allowed flex items-center justify-center space-x-1.5 select-none"
+    <router-link
+      :to="{ name: 'advanced' }"
+      @click="trackSection('Advanced')"
+      class="text-center py-2 px-3 rounded-md text-sm font-medium transition-colors !no-underline hover:!no-underline flex items-center justify-center"
+      :class="
+        route.name === 'advanced'
+          ? 'bg-white !text-blue-600 shadow-sm dark:bg-gray-700 dark:!text-blue-300'
+          : '!text-gray-600 hover:!text-gray-900 dark:!text-gray-400 dark:hover:!text-gray-100'
+      "
     >
-      <span>Advanced</span>
-      <span class="text-[11px] font-medium px-1.5 py-0.5 rounded-full bg-gray-200 text-gray-500 dark:bg-gray-700/70 dark:text-gray-400 leading-none">
-        Soon
-      </span>
-    </button>
+      Advanced
+    </router-link>
   </nav>
 </template>
 

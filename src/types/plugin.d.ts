@@ -1,8 +1,5 @@
-interface Matomo {
-  trackPageView(title?: string): void
-  trackEvent(category: string, action: string, name?: string, value?: string): void
-}
+type MatomoCommand = [string, ...(string | number | boolean | string[] | undefined)[]]
 
-interface Tracker {
-  push(params: string []): void
+interface MatomoQueue {
+  push(command: MatomoCommand): number | void
 }

@@ -1,6 +1,6 @@
 import App from './App.vue'
 import { createApp } from 'vue'
-import { useMatomoto } from './configuration/useMatamoto'
+import { useMatomo } from './configuration/useMatomo'
 import { router } from './router'
 import { setupWatch } from './state/routeState'
 import { initTheme } from './state/themeState'
@@ -12,7 +12,7 @@ initTheme()
 const app = createApp(App)
 
 app.use(router)
-useMatomoto(app, router)
+useMatomo(router)
 
 app.mount('#app')
 
