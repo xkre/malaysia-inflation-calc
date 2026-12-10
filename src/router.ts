@@ -1,4 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import SimpleCalculatorView from './views/SimpleCalculatorView.vue'
+import { ROUTE_SEO } from './seo/routeSeoContent'
 
 declare module 'vue-router' {
   interface RouteMeta {
@@ -9,17 +11,21 @@ declare module 'vue-router' {
 }
 
 const DEFAULT_SEO = {
-  title: 'Malaysia Inflation Calculator (1960–2026) | MYR CPI & Purchasing Power',
-  description:
-    'Calculate the equivalent purchasing power of the Malaysian Ringgit (MYR) from 1960 to 2026 using official DOSM Consumer Price Index (CPI / IHP) data by category, state, and Big Mac Index.',
-  canonical: 'https://inflation-calc.xkre.me/',
+  title: ROUTE_SEO.simple.title,
+  description: ROUTE_SEO.simple.description,
+  canonical: ROUTE_SEO.simple.url,
 }
 
 const DETAILED_SEO = {
-  title: 'Detailed Malaysia CPI Calculator (329 Categories) | Malaysia Inflation Calculator',
-  description:
-    'Compare Malaysian Ringgit (MYR) purchasing power across 329 granular MCOICOP 2018 CPI groups, classes, and subclasses (yearly & monthly, 2010–2026) using official DOSM data.',
-  canonical: 'https://inflation-calc.xkre.me/detailed',
+  title: ROUTE_SEO.detailed.title,
+  description: ROUTE_SEO.detailed.description,
+  canonical: ROUTE_SEO.detailed.url,
+}
+
+const ADVANCED_SEO = {
+  title: ROUTE_SEO.advanced.title,
+  description: ROUTE_SEO.advanced.description,
+  canonical: ROUTE_SEO.advanced.url,
 }
 
 export const router = createRouter({
@@ -28,7 +34,7 @@ export const router = createRouter({
     {
       path: '/',
       name: 'simple',
-      component: () => import('./views/SimpleCalculatorView.vue'),
+      component: SimpleCalculatorView,
       meta: DEFAULT_SEO,
     },
     {
@@ -36,6 +42,12 @@ export const router = createRouter({
       name: 'detailed',
       component: () => import('./views/DetailedCalculatorView.vue'),
       meta: DETAILED_SEO,
+    },
+    {
+      path: '/advanced',
+      name: 'advanced',
+      component: () => import('./views/AdvancedCalculatorView.vue'),
+      meta: ADVANCED_SEO,
     },
     {
       path: '/:pathMatch(.*)*',

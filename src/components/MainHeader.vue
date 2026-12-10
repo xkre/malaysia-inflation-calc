@@ -72,17 +72,26 @@
     </div>
   </header>
 
-  <section class="max-w-screen-sm mx-auto px-4 md:px-0 mb-8">
+  <section
+    class="mx-auto px-4 md:px-0 mb-8"
+    :class="route.name === 'advanced' ? 'max-w-screen-md' : 'max-w-screen-sm'"
+  >
     <!-- WIP: commented as when the page about, tnc and policy are ready, this will be visible -->
     <!-- <img src="/logo.png" width="40" height="40" alt="Malaysia Inflation Calculator" class="mb-7"> -->
-    <h1 class="text-3xl md:text-5xl mb-4 dark:text-white">Malaysia Inflation Calculator</h1>
-    <p class="text-lg text-gray-700 dark:text-gray-300">Calculate the equivalent purchasing power of the Ringgit between two time periods. Uses official published data from the Department of Statistics Malaysia (DOSM), along with third-party benchmarks such as the Big Mac Index.</p>
+    <h1 class="text-3xl md:text-5xl mb-4 dark:text-white">{{ seo.h1 }}</h1>
+    <p class="text-lg text-gray-700 dark:text-gray-300">{{ seo.intro }}</p>
   </section>
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
+import { useRoute } from 'vue-router'
 import { setTheme, theme, type Theme } from '@/state/themeState'
 import { trackEvent } from '@/helpers/matomo'
+import { getRouteSeoConfig } from '@/seo/routeSeoContent'
+
+const route = useRoute()
+const seo = computed(() => getRouteSeoConfig(route.name))
 
 const selectTheme = (mode: Theme) => {
   if (theme.value === mode) return

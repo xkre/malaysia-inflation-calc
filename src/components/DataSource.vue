@@ -1,9 +1,12 @@
 <template>
   <footer class="container mx-auto px-4 md:px-0 mt-28 pb-10">
-    <div class="max-w-screen-sm mx-auto">
+    <div
+      class="mx-auto"
+      :class="route.name === 'advanced' ? 'max-w-screen-md' : 'max-w-screen-sm'"
+    >
       <p class="text-sm font-semibold dark:text-gray-200">Data sources: </p>
       <ul class="text-sm list-disc list-inside space-y-1 mt-1 text-gray-700 dark:text-gray-300">
-        <template v-if="route.name === 'detailed'">
+        <template v-if="route.name === 'detailed' || route.name === 'advanced'">
           <li>
             <a target="_blank" rel="noopener noreferrer" href="https://data.gov.my/data-catalogue/cpi_3d" class="underline text-blue-600 dark:text-blue-400">CPI by 3-Digit Group (cpi_3d) | data.gov.my</a>
             — 47 groups (2010 - 2026)
@@ -28,6 +31,16 @@
             <a target="_blank" rel="noopener noreferrer" href="https://open.dosm.gov.my/publications?page=1&pub_type=cpi" class="underline text-blue-600 dark:text-blue-400">Consumer Price Index Publications | OpenDOSM</a>
             — Official monthly press releases &amp; bulletins
           </li>
+          <template v-if="route.name === 'advanced'">
+            <li>
+              <a target="_blank" rel="noopener noreferrer" href="https://open.dosm.gov.my/data-catalogue/pricecatcher" class="underline text-blue-600 dark:text-blue-400">PriceCatcher: Transactional Records | OpenDOSM &amp; KPDN</a>
+              — Monthly pre-aggregated retail prices by premise &amp; item (2022 - 2026)
+            </li>
+            <li>
+              <a target="_blank" rel="noopener noreferrer" href="https://open.dosm.gov.my/data-catalogue/lookup_premise" class="underline text-blue-600 dark:text-blue-400">PriceCatcher Premise &amp; Item Lookups | OpenDOSM</a>
+              — Surveyed Malaysian retail premises and item catalog
+            </li>
+          </template>
         </template>
         <template v-else-if="inflationType === InflationType.General">
           <li>
