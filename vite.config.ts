@@ -63,12 +63,34 @@ const buildBenchmarkRowsHtml = (): string => {
 }
 
 const buildJsonLdHtml = (seo: RouteSeoConfig): string => {
+  const iconUrl = `${SITE_ORIGIN}/icon-192x192.png`
+
+  const webSiteSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: 'Malaysia Inflation Calculator',
+    alternateName: ['Kalkulator Inflasi Malaysia', 'inflation-calc.xkre.me'],
+    url: `${SITE_ORIGIN}/`,
+    publisher: {
+      '@type': 'Organization',
+      name: 'Malaysia Inflation Calculator',
+      url: `${SITE_ORIGIN}/`,
+      logo: {
+        '@type': 'ImageObject',
+        url: iconUrl,
+        width: 192,
+        height: 192,
+      },
+    },
+  }
+
   const webAppSchema: Record<string, unknown> = {
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
     name: seo.appName,
     ...(seo.appAlternateName ? { alternateName: seo.appAlternateName } : {}),
     url: seo.url,
+    image: iconUrl,
     description: seo.description,
     applicationCategory: 'FinanceApplication',
     operatingSystem: 'All',
@@ -81,8 +103,14 @@ const buildJsonLdHtml = (seo: RouteSeoConfig): string => {
     },
     creator: {
       '@type': 'Organization',
-      name: 'xkre.me',
+      name: 'Malaysia Inflation Calculator',
       url: `${SITE_ORIGIN}/`,
+      logo: {
+        '@type': 'ImageObject',
+        url: iconUrl,
+        width: 192,
+        height: 192,
+      },
     },
   }
 
@@ -99,7 +127,8 @@ const buildJsonLdHtml = (seo: RouteSeoConfig): string => {
     })),
   }
 
-  return `<script type="application/ld+json">${JSON.stringify(webAppSchema)}</script>
+  return `<script type="application/ld+json">${JSON.stringify(webSiteSchema)}</script>
+    <script type="application/ld+json">${JSON.stringify(webAppSchema)}</script>
     <script type="application/ld+json">${JSON.stringify(faqSchema)}</script>`
 }
 
@@ -323,9 +352,24 @@ export default defineConfig({
         description: 'Simple calculator that calculates the equivalent purchasing power between two time periods',
         icons: [
           {
+            src: 'favicon-48x48.png',
+            sizes: '48x48',
+            type: 'image/png',
+          },
+          {
+            src: 'favicon-96x96.png',
+            sizes: '96x96',
+            type: 'image/png',
+          },
+          {
             src: 'logo.png',
             sizes: '160x160',
-            type: 'image/png'
+            type: 'image/png',
+          },
+          {
+            src: 'icon-192x192.png',
+            sizes: '192x192',
+            type: 'image/png',
           },
         ]
       }
