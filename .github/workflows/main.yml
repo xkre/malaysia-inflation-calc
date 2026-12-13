@@ -118,6 +118,7 @@ jobs:
           test -f dist/data/pricecatcher/lookup_premise.json
           test -f dist/data/pricecatcher/regions.json.gz
 
+      # Rolling release cache keeps `main` clean of binary PriceCatcher data
       - name: Update PriceCatcher Cache Release
         if: github.event_name != 'pull_request' && steps.pc_fast.outputs.needs_rebuild == 'true'
         env:
@@ -131,7 +132,7 @@ jobs:
           import json
           meta = json.load(open("dist/data/pricecatcher/meta.json", encoding="utf-8"))
           print(
-              "Automated rolling cache for KPDN / OpenDOSM PriceCatcher shards (keeps `main` clean of binary data).\n\n"
+              "Automated rolling cache for KPDN / OpenDOSM PriceCatcher shards.\n\n"
               f"- **Coverage:** `{meta['minMonth']}` → `{meta['maxMonth']}` ({len(meta['dates'])} months)\n"
               f"- **Premises:** {meta['premiseCount']:,} across {meta['districtCount']} districts\n"
               f"- **Items:** {meta['itemCount']:,}\n"
