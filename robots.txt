@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://inflation-calc.xkre.me/sitemap.xml
