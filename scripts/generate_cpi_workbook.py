@@ -920,10 +920,12 @@ def build_detailed_monthly_sheet(
 
     headers = id_headers + month_headers
     start_month_col = len(id_headers) + 1
+    first_dt_label = datetime.strptime(dates[0], "%Y-%m").strftime("%b %Y")
+    last_dt_label = datetime.strptime(dates[-1], "%Y-%m").strftime("%b %Y")
     style_banner(
         ws,
-        f"Detailed Monthly National CPI — {title_desc} (Jan 2010 – Oct 2026)",
-        "Official OpenDOSM Monthly CPI (Base 2010 = 100) across 202 consecutive months. Row 5 provides Overall Malaysia CPI for comparison.",
+        f"Detailed Monthly National CPI — {title_desc} ({first_dt_label} – {last_dt_label})",
+        f"Official OpenDOSM Monthly CPI (Base 2010 = 100) across {len(dates)} consecutive months. Row 5 provides Overall Malaysia CPI for comparison.",
         headers,
         header_hex="047857",
         tab_hex="047857",
@@ -992,6 +994,8 @@ def build_overview_sheet(
     wb: openpyxl.Workbook,
     contents_rows: list[tuple[str, str, str, str, str, str]],
     latest_month_label: str,
+    ytd_year: int,
+    ytd_months: int,
 ) -> None:
     ws = wb.active
     ws.title = "Overview"
@@ -1086,7 +1090,7 @@ def build_overview_sheet(
     row += 1
 
     notes = [
-        ("2026 Partial-Year YTD", f"All 2026 annual CPI figures reflect Year-to-Date averages from Jan to {latest_month_label} (10 months). Full-year 2026 figures will be updated after Dec 2026 release."),
+        (f"{ytd_year} Partial-Year YTD", f"All {ytd_year} annual CPI figures reflect Year-to-Date averages from Jan to {latest_month_label} ({ytd_months} months). Full-year {ytd_year} figures will be updated after Dec {ytd_year} release."),
         ("COICOP 2018 Reclassification", "Starting Jan 2024, DOSM expanded from 12 to 13 Divisions: Division 12 is Insurance & Financial Services (from 2010), and Division 13 is Personal Care, Social Protection & Miscellaneous Goods & Services."),
         ("Core CPI vs. Headline CPI", "Core CPI (Indeks Teras, Jan 2018 onwards) strips out volatile fresh food and price-administered items (e.g. subsidized petrol, electricity/water tariffs). Division 02 (Alcoholic Beverages & Tobacco) is fully excluded by DOSM."),
         ("Strata & Low-Income CPI", "Strata CPI splits National CPI into Urban (Bandar) and Rural (Luar Bandar) from Jan 2010. Low-Income CPI tracks expenditure patterns of households earning below RM 3,000/month from Jan 2010."),
@@ -1227,26 +1231,27 @@ def main() -> None:
     m5_cnt = build_detailed_monthly_sheet(wb, "Detailed Monthly 5D", 5, tree, monthly_data)
 
     bm_years = sorted(int(y) for y in big_mac.keys())
+    detailed_month_count = len(monthly_data["meta"]["dates"])
 
     contents_rows = [
         ("General Inflation", "Simple", "Malaysia (National)", "1960 – 2025", f"{gen_cnt} years", "Annual headline inflation rates (%) and compounded price index (1960 = 100)"),
-        ("National CPI (2D)", "Simple", "Malaysia (National)", "1960 – 2026", f"{nat_cnt} years", "National Overall CPI + 13 COICOP 2018 Divisions (2026 = Jan–Oct YTD)"),
+        ("National CPI (2D)", "Simple", "Malaysia (National)", f"1960 – {ytd_year}", f"{nat_cnt} years", f"National Overall CPI + 13 COICOP 2018 Divisions ({ytd_year} = {ytd_label})"),
         ("National Monthly CPI (2D)", "Simple", "Malaysia (National)", f"Jan 1980 – {latest_month_label}", f"{nat_m_cnt} months", "Monthly National Headline CPI + 13 COICOP 2018 Divisions (cpi_2d.csv)"),
         ("Regional CPI (2D)", "Simple", "3 Macro Regions", "2000 – 2025", f"{reg_cnt} rows", "Semenanjung, Sabah & Labuan, and Sarawak CPI across 13 Divisions"),
-        ("State CPI (2D)", "Simple", "16 States & FTs", "2010 – 2026", f"{st_cnt} rows", "All 16 Malaysian States & Federal Territories across 13 Divisions"),
-        ("Strata & Low-Income (2D)", "Simple", "Urban / Rural / <RM3k", "2010 – 2026", f"{demo_ann_cnt} rows", "Annual average CPI for Urban (Bandar), Rural (Luar Bandar), and Low-Income (< RM 3,000/mo)"),
+        ("State CPI (2D)", "Simple", "16 States & FTs", f"2010 – {ytd_year}", f"{st_cnt} rows", "All 16 Malaysian States & Federal Territories across 13 Divisions"),
+        ("Strata & Low-Income (2D)", "Simple", "Urban / Rural / <RM3k", f"2010 – {ytd_year}", f"{demo_ann_cnt} rows", "Annual average CPI for Urban (Bandar), Rural (Luar Bandar), and Low-Income (< RM 3,000/mo)"),
         ("Strata Monthly CPI (2D)", "Simple", "Urban & Rural", f"Jan 2010 – {latest_month_label}", f"{strata_m_cnt} rows", "Monthly Urban (Bandar) & Rural (Luar Bandar) CPI across 13 Divisions (cpi_2d_strata.csv)"),
         ("Low-Income Monthly CPI (2D)", "Simple", "Households < RM 3,000", f"Jan 2010 – {latest_month_label}", f"{lowinc_m_cnt} months", "Monthly Low-Income Household CPI across 13 Divisions (cpi_2d_lowincome.csv)"),
         ("Core Monthly CPI (2D)", "Simple", "Malaysia (National)", f"Jan 2018 – {latest_month_label}", f"{core_m_cnt} months", "Monthly Core CPI excluding volatile fresh food & administered items (cpi_2d_core.csv)"),
         ("Big Mac Index", "Simple", "Malaysia (National)", f"{bm_years[0]} – {bm_years[-1]}", f"{bm_cnt} years", "Historical Malaysian Big Mac menu price (RM) and YoY change"),
         ("MCOICOP Dictionary", "Detailed", "Classification Tree", "COICOP 2018", f"{dict_cnt} items", "EN & BM names and hierarchy for 13 Divisions + 329 3D/4D/5D categories"),
-        ("Detailed Annual (3D-5D)", "Detailed", "Malaysia (National)", "2010 – 2026", f"{ann_cnt} series", "Overall benchmark + 329 Group/Class/Subclass annual average indices"),
-        ("Detailed Monthly 3D", "Detailed", "Malaysia (National)", f"Jan 2010 – {latest_month_label}", f"{m3_cnt} × 202m", "Overall benchmark + 47 3-Digit Group monthly CPI indices"),
-        ("Detailed Monthly 4D", "Detailed", "Malaysia (National)", f"Jan 2010 – {latest_month_label}", f"{m4_cnt} × 202m", "Overall benchmark + 101 4-Digit Class monthly CPI indices"),
-        ("Detailed Monthly 5D", "Detailed", "Malaysia (National)", f"Jan 2010 – {latest_month_label}", f"{m5_cnt} × 202m", "Overall benchmark + 181 5-Digit Subclass monthly CPI indices"),
+        ("Detailed Annual (3D-5D)", "Detailed", "Malaysia (National)", f"2010 – {ytd_year}", f"{ann_cnt} series", "Overall benchmark + 329 Group/Class/Subclass annual average indices"),
+        ("Detailed Monthly 3D", "Detailed", "Malaysia (National)", f"Jan 2010 – {latest_month_label}", f"{m3_cnt} × {detailed_month_count}m", "Overall benchmark + 47 3-Digit Group monthly CPI indices"),
+        ("Detailed Monthly 4D", "Detailed", "Malaysia (National)", f"Jan 2010 – {latest_month_label}", f"{m4_cnt} × {detailed_month_count}m", "Overall benchmark + 101 4-Digit Class monthly CPI indices"),
+        ("Detailed Monthly 5D", "Detailed", "Malaysia (National)", f"Jan 2010 – {latest_month_label}", f"{m5_cnt} × {detailed_month_count}m", "Overall benchmark + 181 5-Digit Subclass monthly CPI indices"),
     ]
 
-    build_overview_sheet(wb, contents_rows, latest_month_label)
+    build_overview_sheet(wb, contents_rows, latest_month_label, ytd_year, meta["ytdMonths"])
 
     RAW_XLSX.parent.mkdir(parents=True, exist_ok=True)
     PUBLIC_XLSX.parent.mkdir(parents=True, exist_ok=True)
