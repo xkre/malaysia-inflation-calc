@@ -99,7 +99,7 @@ export const ROUTE_SEO_BY_LOCALE: Record<SeoLocale, Record<SeoRouteKey, RouteSeo
         {
           title: 'Yearly Average & Exact Monthly Modes',
           description:
-            'Switch between annual CPI averages (2010–2026) and exact month-to-month comparisons (Jan 2010 – Oct 2026) to inspect seasonal price swings and short-term inflation spikes.',
+            'Switch between annual CPI averages (2010–2026) and exact month-to-month comparisons (Jan 2010 – Nov 2026) to inspect seasonal price swings and short-term inflation spikes.',
         },
         {
           title: 'Bilingual EN / BM Search & Benchmarking',
@@ -121,7 +121,7 @@ export const ROUTE_SEO_BY_LOCALE: Record<SeoLocale, Record<SeoRouteKey, RouteSeo
         {
           question: 'How is the 2026 annual CPI figure calculated before the year ends?',
           answer:
-            'For an in-progress calendar year like 2026, the Yearly (Avg) mode averages all published official monthly DOSM indices available year-to-date (Jan–Oct 2026). Switch to Monthly mode to compare exact individual months.',
+            'For an in-progress calendar year like 2026, the Yearly (Avg) mode averages all published official monthly DOSM indices available year-to-date (Jan–Nov 2026). Switch to Monthly mode to compare exact individual months.',
         },
       ],
     },
@@ -244,7 +244,7 @@ export const ROUTE_SEO_BY_LOCALE: Record<SeoLocale, Record<SeoRouteKey, RouteSeo
         {
           title: 'Mod Purata Tahunan & Bulanan Tepat',
           description:
-            'Tukar antara purata IHP tahunan (2010–2026) dan perbandingan bulan ke bulan tepat (Jan 2010 – Okt 2026) untuk melihat perubahan harga bermusim dan lonjakan inflasi jangka pendek.',
+            'Tukar antara purata IHP tahunan (2010–2026) dan perbandingan bulan ke bulan tepat (Jan 2010 – Nov 2026) untuk melihat perubahan harga bermusim dan lonjakan inflasi jangka pendek.',
         },
         {
           title: 'Carian Dwibahasa EN / BM & Penanda Aras',
@@ -266,7 +266,7 @@ export const ROUTE_SEO_BY_LOCALE: Record<SeoLocale, Record<SeoRouteKey, RouteSeo
         {
           question: 'Bagaimanakah angka IHP tahunan 2026 dikira sebelum tahun berakhir?',
           answer:
-            'Bagi tahun kalendar yang masih berjalan seperti 2026, mod Tahunan (Purata) mempuratakan semua indeks bulanan rasmi DOSM yang tersedia setakat tahun ini (Jan–Okt 2026). Tukar kepada mod Bulanan untuk membandingkan bulan individu secara tepat.',
+            'Bagi tahun kalendar yang masih berjalan seperti 2026, mod Tahunan (Purata) mempuratakan semua indeks bulanan rasmi DOSM yang tersedia setakat tahun ini (Jan–Nov 2026). Tukar kepada mod Bulanan untuk membandingkan bulan individu secara tepat.',
         },
       ],
     },

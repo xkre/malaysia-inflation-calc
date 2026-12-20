@@ -196,11 +196,11 @@ def main() -> None:
 
     # Spot-check verification
     print(f"\nTimeline: {len(all_dates)} months ({min_month} .. {latest_month}), YTD={ytd_year} ({ytd_months}m)")
-    print(f"  Overall   1980-01={nat_2d['overall']['1980-01']} | 2026-10={nat_2d['overall']['2026-10']}")
-    print(f"  Core      2018-01={core_2d['overall']['2018-01']} | 2026-10={core_2d['overall']['2026-10']} | 2025 avg={core_annual[2025]} | 2026 YTD={core_annual[2026]}")
-    print(f"  Urban     2010-01={strata_2d['urban']['overall']['2010-01']} | 2026-10={strata_2d['urban']['overall']['2026-10']}")
-    print(f"  Rural     2010-01={strata_2d['rural']['overall']['2010-01']} | 2026-10={strata_2d['rural']['overall']['2026-10']}")
-    print(f"  LowIncome 2010-01={lowinc_2d['overall']['2010-01']} | 2026-10={lowinc_2d['overall']['2026-10']}")
+    print(f"  Overall   1980-01={nat_2d['overall']['1980-01']} | {latest_month}={nat_2d['overall'][latest_month]}")
+    print(f"  Core      2018-01={core_2d['overall']['2018-01']} | {latest_month}={core_2d['overall'][latest_month]} | 2025 avg={core_annual[2025]} | 2026 YTD={core_annual[2026]}")
+    print(f"  Urban     2010-01={strata_2d['urban']['overall']['2010-01']} | {latest_month}={strata_2d['urban']['overall'][latest_month]}")
+    print(f"  Rural     2010-01={strata_2d['rural']['overall']['2010-01']} | {latest_month}={strata_2d['rural']['overall'][latest_month]}")
+    print(f"  LowIncome 2010-01={lowinc_2d['overall']['2010-01']} | {latest_month}={lowinc_2d['overall'][latest_month]}")
 
 
 if __name__ == "__main__":

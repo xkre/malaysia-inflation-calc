@@ -43,7 +43,7 @@ interface SimpleMonthlyDataset {
 }
 
 export const SIMPLE_YTD_YEAR = 2026
-export const SIMPLE_YTD_MONTHS = 10
+export const SIMPLE_YTD_MONTHS = 11
 
 const simpleMonthlyLoadState = reactive<{
   loaded: boolean
