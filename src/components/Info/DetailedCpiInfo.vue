@@ -1,15 +1,15 @@
 <template>
   <div class="space-y-4 text-sm text-gray-700 dark:text-gray-300">
     <!-- Category Summary -->
-    <div v-if="activeNode" class="space-y-0.5">
+    <div v-if="activeNode && activeNodeText" class="space-y-0.5">
       <div>
         <span class="font-semibold text-gray-900 dark:text-gray-100">
-          {{ LEVEL_LABELS[activeNode.digits] }} · {{ activeNode.code }}:
+          {{ getLevelShortLabel(activeNode.digits) }} · {{ activeNode.code }}:
         </span>
-        {{ activeNode.descEn }}
+        {{ activeNodeText.primary }}
       </div>
-      <div v-if="hasDistinctBm" class="text-xs text-gray-500 dark:text-gray-400">
-        {{ activeNode.descBm }}
+      <div v-if="activeNodeText.hasDistinctSecondary" class="text-xs text-gray-500 dark:text-gray-400">
+        {{ activeNodeText.secondary }}
       </div>
       <div v-if="breadcrumbText" class="text-xs text-gray-500 dark:text-gray-400">
         {{ breadcrumbText }}
@@ -21,7 +21,7 @@
       v-if="granularity === 'm' && monthlyLoading && !monthlyLoaded"
       class="py-4 text-center text-sm text-gray-500 dark:text-gray-400"
     >
-      Loading monthly data...
+      {{ tCommon('common.loadingMonthly') }}
     </div>
 
     <!-- Valid Data View -->
@@ -30,7 +30,7 @@
       <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
         <div class="rounded-md border border-gray-200 dark:border-gray-700 bg-gray-50/70 dark:bg-gray-900/50 p-3">
           <p class="text-xs font-medium text-gray-500 dark:text-gray-400">
-            {{ period1ShortLabel }} CPI
+            {{ tDetailed('detailedInfo.periodCpi', { period: period1ShortLabel }) }}
           </p>
           <p class="mt-1 text-base font-semibold text-gray-900 dark:text-gray-100 tabular-nums">
             {{ formatIndex(lookup.cpi1) }}
@@ -42,7 +42,7 @@
 
         <div class="rounded-md border border-gray-200 dark:border-gray-700 bg-gray-50/70 dark:bg-gray-900/50 p-3">
           <p class="text-xs font-medium text-gray-500 dark:text-gray-400">
-            {{ period2ShortLabel }} CPI
+            {{ tDetailed('detailedInfo.periodCpi', { period: period2ShortLabel }) }}
           </p>
           <p class="mt-1 text-base font-semibold text-gray-900 dark:text-gray-100 tabular-nums">
             {{ formatIndex(lookup.cpi2) }}
@@ -53,7 +53,7 @@
         </div>
 
         <div class="col-span-2 sm:col-span-1 rounded-md border border-gray-200 dark:border-gray-700 bg-gray-50/70 dark:bg-gray-900/50 p-3">
-          <p class="text-xs font-medium text-gray-500 dark:text-gray-400">Total Change</p>
+          <p class="text-xs font-medium text-gray-500 dark:text-gray-400">{{ tCommon('common.totalChange') }}</p>
           <p
             class="mt-1 text-base font-semibold tabular-nums"
             :class="changePct >= 0 ? 'text-blue-600 dark:text-blue-400' : 'text-emerald-700 dark:text-emerald-400'"
@@ -62,7 +62,7 @@
           </p>
           <p class="text-xs text-gray-500 dark:text-gray-400 tabular-nums">
             <template v-if="cagr !== null">
-              {{ formatSignedPct(cagr) }} / yr · {{ shortSpanLabel }}
+              {{ formatSignedPct(cagr) }} {{ tCommon('common.perYear') }} · {{ shortSpanLabel }}
             </template>
             <template v-else>
               {{ shortSpanLabel }}
@@ -75,7 +75,7 @@
       <inflation-line-chart
         :points="chartPoints"
         :target-key="targetChartKey"
-        metric-label="CPI"
+        :metric-label="tDetailed('detailedInfo.chartMetric')"
         metric-format="index"
         :metric-decimals="granularity === 'm' ? 1 : 2"
       ></inflation-line-chart>
@@ -85,15 +85,15 @@
         v-if="benchmarkChangePct !== null"
         class="text-xs text-gray-500 dark:text-gray-400 pt-2 border-t border-gray-100 dark:border-gray-700"
       >
-        Benchmark — {{ benchmark.label }}:
+        {{ benchmarkPrefix }}
         <span class="font-medium text-gray-700 dark:text-gray-200">{{ formatSignedPct(benchmarkChangePct) }}</span>
-        over the same period.
+        {{ benchmarkSuffix }}
       </div>
     </template>
 
     <!-- No Data State -->
     <div v-else class="py-4 text-center text-sm text-gray-500 dark:text-gray-400">
-      No data available for the selected period.
+      {{ tCommon('common.noDataPeriod') }}
     </div>
   </div>
 </template>
@@ -102,9 +102,11 @@
 import { computed } from 'vue'
 import InflationLineChart from './InflationLineChart.vue'
 import { detailedCalculatorState } from '@/state/detailedCalculatorState'
+import { locale } from '@/state/localeState'
+import { formatShortSpan, getMonthNames, pickCategoryText } from '@/i18n'
+import { tCommon } from '@/i18n/common'
+import { tDetailed } from '@/i18n/detailed'
 import {
-  LEVEL_LABELS,
-  MONTH_NAMES,
   calculateCAGR,
   formatMonthLabel,
   formatYearMonth,
@@ -119,46 +121,53 @@ import {
   monthlyLoaded,
   monthlyLoading,
 } from '@/services/detailedInflationService'
+import type { McoicopLevel } from '@/types/detailedCpi'
 
 const { granularity, selectedCode, year1, month1, year2, month2, value1 } =
   detailedCalculatorState
 
 const meta = getAnnualMeta()
 const activeNode = computed(() => getNodeByCode(selectedCode.value))
+const activeNodeText = computed(() =>
+  activeNode.value ? pickCategoryText(activeNode.value, locale.value) : null
+)
 const breadcrumb = computed(() => getBreadcrumb(selectedCode.value))
 
-const hasDistinctBm = computed(() => {
-  const n = activeNode.value
-  return Boolean(
-    n && n.descBm.trim().toLowerCase() !== n.descEn.trim().toLowerCase()
-  )
-})
+const getLevelShortLabel = (digits: McoicopLevel): string => {
+  if (digits === 3) return tDetailed('detailed.levelShort3')
+  if (digits === 4) return tDetailed('detailed.levelShort4')
+  return tDetailed('detailed.levelShort5')
+}
 
 const breadcrumbText = computed(() => {
   const b = breadcrumb.value
   if (!b) return ''
   const parts = [
-    `${b.division.code} ${b.division.descEn}`,
-    `${b.group.code} ${b.group.descEn}`,
+    `${b.division.code} ${pickCategoryText(b.division, locale.value).primary}`,
+    `${b.group.code} ${pickCategoryText(b.group, locale.value).primary}`,
   ]
-  if (b.classNode) parts.push(`${b.classNode.code} ${b.classNode.descEn}`)
-  if (b.subclassNode) parts.push(`${b.subclassNode.code} ${b.subclassNode.descEn}`)
+  if (b.classNode) parts.push(`${b.classNode.code} ${pickCategoryText(b.classNode, locale.value).primary}`)
+  if (b.subclassNode) parts.push(`${b.subclassNode.code} ${pickCategoryText(b.subclassNode, locale.value).primary}`)
   return parts.join(' › ')
 })
 
 const ytdText = computed(() =>
-  meta.ytdMonths < 12 ? `Jan–${MONTH_NAMES[meta.ytdMonths - 1]} YTD avg` : ''
+  meta.ytdMonths < 12
+    ? tCommon('common.ytdAvgDetailed', {
+        month: getMonthNames(locale.value)[meta.ytdMonths - 1] ?? '',
+      })
+    : ''
 )
 
 const period1ShortLabel = computed(() =>
   granularity.value === 'm'
-    ? formatMonthLabel(year1.value, month1.value)
+    ? formatMonthLabel(year1.value, month1.value, locale.value)
     : String(year1.value)
 )
 
 const period2ShortLabel = computed(() =>
   granularity.value === 'm'
-    ? formatMonthLabel(year2.value, month2.value)
+    ? formatMonthLabel(year2.value, month2.value, locale.value)
     : String(year2.value)
 )
 
@@ -187,7 +196,8 @@ const chartPoints = computed(() => {
       formatYearMonth(year1.value, month1.value),
       formatYearMonth(year2.value, month2.value),
       value1.value,
-      selectedCode.value
+      selectedCode.value,
+      locale.value
     )
   }
   return getDetailedAnnualSeries(
@@ -219,14 +229,10 @@ const shortSpanLabel = computed(() => {
     const totalMonths = Math.abs(
       year2.value * 12 + month2.value - (year1.value * 12 + month1.value)
     )
-    const yrs = Math.floor(totalMonths / 12)
-    const remMonths = totalMonths % 12
-    if (yrs === 0) return `${remMonths} ${remMonths === 1 ? 'mo' : 'mos'}`
-    if (remMonths === 0) return `${yrs} ${yrs === 1 ? 'yr' : 'yrs'}`
-    return `${yrs}y ${remMonths}m`
+    return formatShortSpan(totalMonths, {}, locale.value)
   }
   const yrs = Math.abs(year2.value - year1.value)
-  return `${yrs} ${yrs === 1 ? 'yr' : 'yrs'}`
+  return formatShortSpan(yrs * 12, { zeroText: locale.value === 'ms' ? '0 thn' : '0 yrs' }, locale.value)
 })
 
 const changePct = computed(() => {
@@ -241,7 +247,16 @@ const cagr = computed(() => {
   return calculateCAGR(cpi1, cpi2, spanYears.value)
 })
 
-const benchmark = computed(() => getParentBenchmarkCode(selectedCode.value))
+const benchmark = computed(() => getParentBenchmarkCode(selectedCode.value, locale.value))
+
+const benchmarkPrefix = computed(() =>
+  locale.value === 'ms'
+    ? `Penanda aras — ${benchmark.value.label}:`
+    : `Benchmark — ${benchmark.value.label}:`
+)
+const benchmarkSuffix = computed(() =>
+  locale.value === 'ms' ? 'bagi tempoh yang sama.' : 'over the same period.'
+)
 
 const benchmarkChangePct = computed(() => {
   const bCode = benchmark.value.code

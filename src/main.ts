@@ -4,10 +4,12 @@ import { useMatomo } from './configuration/useMatomo'
 import { router } from './router'
 import { setupWatch } from './state/routeState'
 import { initTheme } from './state/themeState'
+import { initLocale } from './state/localeState'
 
 import './assets/index.scss'
 
 initTheme()
+initLocale()
 
 const app = createApp(App)
 

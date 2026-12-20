@@ -109,7 +109,7 @@ export interface ResolvedItemPrice {
   /** Number of surrounding months averaged when source === 'premise-avg' */
   monthsUsed?: number
   /** Region label when source === 'region-med' */
-  regionLabel?: 'West MY' | 'East MY'
+  regionLabel?: 'west' | 'east'
   /** Last observed YYYY-MM when carried forward beyond 12 months (e.g. discontinued KPDN items) */
   lastObservedYm?: string
 }
@@ -129,12 +129,12 @@ export interface CartComparisonRow {
   unitPrice1: number | null
   source1: PriceResolutionSource
   monthsUsed1?: number
-  regionLabel1?: 'West MY' | 'East MY'
+  regionLabel1?: 'west' | 'east'
   lastObservedYm1?: string
   unitPrice2: number | null
   source2: PriceResolutionSource
   monthsUsed2?: number
-  regionLabel2?: 'West MY' | 'East MY'
+  regionLabel2?: 'west' | 'east'
   lastObservedYm2?: string
   subtotal1: number | null
   subtotal2: number | null

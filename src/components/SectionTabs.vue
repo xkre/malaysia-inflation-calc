@@ -1,5 +1,5 @@
 <template>
-  <nav aria-label="Calculator sections" class="bg-gray-100 dark:bg-gray-800 p-1 rounded-lg grid grid-cols-3 gap-1 mb-7">
+  <nav :aria-label="tCommon('tabs.navAria')" class="bg-gray-100 dark:bg-gray-800 p-1 rounded-lg grid grid-cols-3 gap-1 mb-7">
     <router-link
       :to="{ name: 'simple' }"
       @click="trackSection('Simple')"
@@ -10,7 +10,7 @@
           : '!text-gray-600 hover:!text-gray-900 dark:!text-gray-400 dark:hover:!text-gray-100'
       "
     >
-      Simple
+      {{ tCommon('tabs.simple') }}
     </router-link>
 
     <router-link
@@ -23,7 +23,7 @@
           : '!text-gray-600 hover:!text-gray-900 dark:!text-gray-400 dark:hover:!text-gray-100'
       "
     >
-      Detailed
+      {{ tCommon('tabs.detailed') }}
     </router-link>
 
     <router-link
@@ -36,13 +36,14 @@
           : '!text-gray-600 hover:!text-gray-900 dark:!text-gray-400 dark:hover:!text-gray-100'
       "
     >
-      Advanced
+      {{ tCommon('tabs.advanced') }}
     </router-link>
   </nav>
 </template>
 
 <script setup lang="ts">
 import { useRoute } from 'vue-router'
+import { tCommon } from '@/i18n/common'
 import { trackEvent } from '@/helpers/matomo'
 
 const route = useRoute()

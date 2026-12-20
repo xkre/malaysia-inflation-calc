@@ -6,7 +6,7 @@
       :class="showInfo ? '' : 'rounded-b-md'"
       @click="togleInfo"
     >
-      <span>{{ showInfo ? 'Hide' : 'More'}} Info </span>
+      <span>{{ showInfo ? tCommon('infoToggle.hide') : tCommon('infoToggle.more') }}</span>
       <!-- icon plus -->
       <svg v-if="!showInfo" xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-plus" width="24" height="24" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
         <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
@@ -38,6 +38,7 @@ import InflationInfo from './Info/InflationInfo.vue'
 import { calculatorState } from '@/state/calculatorState'
 import { InflationType } from '@/types/InflatitonTypeEnum'
 import { showInfo } from '@/state/infoState'
+import { tCommon } from '@/i18n/common'
 import { trackEvent } from '@/helpers/matomo'
 
 withDefaults(defineProps<{ mode?: 'simple' | 'detailed' }>(), {

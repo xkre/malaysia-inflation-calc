@@ -1,3 +1,7 @@
+import { formatSignedPp, pickCategoryText } from '@/i18n'
+import { tCommon } from '@/i18n/common'
+import { tAdvanced } from '@/i18n/advanced'
+import { locale, type Locale } from '@/state/localeState'
 import {
   calculateBasketResult,
   formatMonthLabel,
@@ -149,13 +153,16 @@ const sanitizePriceCatcherPayload = (raw: unknown): PriceCatcherSnapshot | null 
   return { premiseCode, premiseName, ym1, ym2, allowFallback, cart }
 }
 
-export const sanitizeSavedBasket = (raw: unknown): SavedBasket | null => {
+export const sanitizeSavedBasket = (
+  raw: unknown,
+  loc: Locale = locale.value
+): SavedBasket | null => {
   if (!isRecord(raw)) return null
   const kind = raw.kind
   const name =
     typeof raw.name === 'string' && raw.name.trim()
       ? raw.name.trim().slice(0, 80)
-      : 'Untitled Basket'
+      : tAdvanced('bar.defaultUntitled', undefined, loc)
   const id = typeof raw.id === 'string' && raw.id.trim() ? raw.id.trim() : generateId()
   const now = new Date().toISOString()
   const createdAt = typeof raw.createdAt === 'string' ? raw.createdAt : now
@@ -203,12 +210,13 @@ export const writeSavedBaskets = (baskets: SavedBasket[]): void => {
 
 export const createSavedCpiBasket = (
   name: string,
-  payload: CpiBasketSnapshot
+  payload: CpiBasketSnapshot,
+  loc: Locale = locale.value
 ): SavedBasket => {
   const now = new Date().toISOString()
   return {
     id: generateId(),
-    name: name.trim().slice(0, 80) || 'Custom CPI Basket',
+    name: name.trim().slice(0, 80) || tAdvanced('bar.defaultCustomCpi', undefined, loc),
     kind: 'cpi',
     createdAt: now,
     updatedAt: now,
@@ -221,12 +229,13 @@ export const createSavedCpiBasket = (
 
 export const createSavedPriceCatcherBasket = (
   name: string,
-  payload: PriceCatcherSnapshot
+  payload: PriceCatcherSnapshot,
+  loc: Locale = locale.value
 ): SavedBasket => {
   const now = new Date().toISOString()
   return {
     id: generateId(),
-    name: name.trim().slice(0, 80) || 'PriceCatcher Cart',
+    name: name.trim().slice(0, 80) || tAdvanced('bar.badgePc', undefined, loc),
     kind: 'pricecatcher',
     createdAt: now,
     updatedAt: now,
@@ -250,7 +259,8 @@ export const serializeExportBundle = (baskets: SavedBasket[]): string => {
 }
 
 export const parseImportBundle = (
-  jsonText: string
+  jsonText: string,
+  loc: Locale = locale.value
 ): { baskets: SavedBasket[]; skipped: number; error?: string } => {
   try {
     const parsed: unknown = JSON.parse(jsonText)
@@ -263,13 +273,13 @@ export const parseImportBundle = (
     } else if (isRecord(parsed) && (parsed.kind === 'cpi' || parsed.kind === 'pricecatcher')) {
       rawList = [parsed]
     } else {
-      return { baskets: [], skipped: 0, error: 'Unrecognized basket JSON format.' }
+      return { baskets: [], skipped: 0, error: tAdvanced('bar.errUnrecognizedJson', undefined, loc) }
     }
 
     const valid: SavedBasket[] = []
     let skipped = 0
     for (const item of rawList) {
-      const cleaned = sanitizeSavedBasket(item)
+      const cleaned = sanitizeSavedBasket(item, loc)
       if (cleaned) {
         valid.push({ ...cleaned, id: generateId() })
       } else {
@@ -281,13 +291,13 @@ export const parseImportBundle = (
       return {
         baskets: [],
         skipped,
-        error: 'No valid baskets found in the uploaded file.',
+        error: tAdvanced('bar.errNoValidBaskets', undefined, loc),
       }
     }
 
     return { baskets: valid, skipped }
   } catch {
-    return { baskets: [], skipped: 0, error: 'Invalid JSON file.' }
+    return { baskets: [], skipped: 0, error: tAdvanced('bar.errInvalidJson', undefined, loc) }
   }
 }
 
@@ -366,7 +376,10 @@ const escapeCsv = (val: string | number): string => {
   return s
 }
 
-export const buildCpiBreakdownCsv = (snapshot: CpiBasketSnapshot): string | null => {
+export const buildCpiBreakdownCsv = (
+  snapshot: CpiBasketSnapshot,
+  loc: Locale = locale.value
+): string | null => {
   const res = calculateBasketResult({
     items: snapshot.items,
     inputMode: snapshot.inputMode,
@@ -376,31 +389,32 @@ export const buildCpiBreakdownCsv = (snapshot: CpiBasketSnapshot): string | null
     month1: snapshot.month1,
     year2: snapshot.year2,
     month2: snapshot.month2,
+    locale: loc,
   })
   if (!res.valid) return null
 
   const p1 =
     snapshot.granularity === 'm'
-      ? formatMonthLabel(snapshot.year1, snapshot.month1)
+      ? formatMonthLabel(snapshot.year1, snapshot.month1, loc)
       : String(snapshot.year1)
   const p2 =
     snapshot.granularity === 'm'
-      ? formatMonthLabel(snapshot.year2, snapshot.month2)
+      ? formatMonthLabel(snapshot.year2, snapshot.month2, loc)
       : String(snapshot.year2)
 
   const lines: string[] = [
     [
-      'Code',
-      'Category (EN)',
-      'Category (BM)',
-      'Share (%)',
-      `CPI (${p1})`,
-      `CPI (${p2})`,
-      `Value ${p1} (RM)`,
-      `Value ${p2} (RM)`,
-      'Change (RM)',
-      'Change (%)',
-      'Inflation Contribution (pp)',
+      tAdvanced('csv.cpi.code', undefined, loc),
+      tAdvanced('csv.cpi.catEn', undefined, loc),
+      tAdvanced('csv.cpi.catBm', undefined, loc),
+      tAdvanced('csv.cpi.share', undefined, loc),
+      tAdvanced('csv.cpi.cpiPeriod', { p: p1 }, loc),
+      tAdvanced('csv.cpi.cpiPeriod', { p: p2 }, loc),
+      tAdvanced('csv.cpi.valPeriod', { p: p1 }, loc),
+      tAdvanced('csv.cpi.valPeriod', { p: p2 }, loc),
+      tAdvanced('csv.cpi.changeRm', undefined, loc),
+      tAdvanced('csv.cpi.changePct', undefined, loc),
+      tAdvanced('csv.cpi.contribution', undefined, loc),
     ].join(','),
   ]
 
@@ -424,8 +438,8 @@ export const buildCpiBreakdownCsv = (snapshot: CpiBasketSnapshot): string | null
 
   lines.push(
     [
-      'TOTAL',
-      'Custom Basket Total',
+      tAdvanced('csv.cpi.totalCode', undefined, loc),
+      tAdvanced('csv.cpi.totalLabel', undefined, loc),
       '',
       '100.00',
       '100.00',
@@ -441,7 +455,10 @@ export const buildCpiBreakdownCsv = (snapshot: CpiBasketSnapshot): string | null
   return lines.join('\r\n')
 }
 
-export const buildPriceCatcherCsv = (snapshot: PriceCatcherSnapshot): string | null => {
+export const buildPriceCatcherCsv = (
+  snapshot: PriceCatcherSnapshot,
+  loc: Locale = locale.value
+): string | null => {
   const premise = getPriceCatcherPremiseByCode(snapshot.premiseCode)
   if (!premise) return null
   const shard = getCachedDistrictShard(premise.slug)
@@ -454,26 +471,27 @@ export const buildPriceCatcherCsv = (snapshot: PriceCatcherSnapshot): string | n
     ym2: snapshot.ym2,
     allowFallback: snapshot.allowFallback,
     shard,
+    locale: loc,
   })
   if (!res.ready || res.rows.length === 0) return null
 
-  const p1 = formatYearMonthLabel(snapshot.ym1)
-  const p2 = formatYearMonthLabel(snapshot.ym2)
+  const p1 = formatYearMonthLabel(snapshot.ym1, loc)
+  const p2 = formatYearMonthLabel(snapshot.ym2, loc)
 
   const lines: string[] = [
     [
-      'Item Code',
-      'Item',
-      'Unit',
-      'Qty',
-      `Unit ${p1} (RM)`,
-      `Source ${p1}`,
-      `Unit ${p2} (RM)`,
-      `Source ${p2}`,
-      `Subtotal ${p1} (RM)`,
-      `Subtotal ${p2} (RM)`,
-      'Change (RM)',
-      'Change (%)',
+      tAdvanced('csv.pc.itemCode', undefined, loc),
+      tAdvanced('csv.pc.item', undefined, loc),
+      tAdvanced('csv.pc.unit', undefined, loc),
+      tAdvanced('csv.pc.qty', undefined, loc),
+      tAdvanced('csv.pc.unitPeriod', { p: p1 }, loc),
+      tAdvanced('csv.pc.sourcePeriod', { p: p1 }, loc),
+      tAdvanced('csv.pc.unitPeriod', { p: p2 }, loc),
+      tAdvanced('csv.pc.sourcePeriod', { p: p2 }, loc),
+      tAdvanced('csv.pc.subPeriod', { p: p1 }, loc),
+      tAdvanced('csv.pc.subPeriod', { p: p2 }, loc),
+      tAdvanced('csv.pc.changeRm', undefined, loc),
+      tAdvanced('csv.pc.changePct', undefined, loc),
     ].join(','),
   ]
 
@@ -498,9 +516,9 @@ export const buildPriceCatcherCsv = (snapshot: PriceCatcherSnapshot): string | n
 
   lines.push(
     [
-      'MATCHED TOTAL',
+      tAdvanced('csv.pc.totalCode', undefined, loc),
       escapeCsv(premise.n),
-      `${res.matchedCount}/${res.totalCount} items`,
+      tAdvanced('csv.pc.itemsCount', { m: res.matchedCount, t: res.totalCount }, loc),
       '',
       '',
       '',
@@ -550,7 +568,10 @@ const truncateText = (
   return `${trimmed}…`
 }
 
-const renderReceiptCardBlob = async (data: ReceiptCardData): Promise<Blob | null> => {
+const renderReceiptCardBlob = async (
+  data: ReceiptCardData,
+  loc: Locale = locale.value
+): Promise<Blob | null> => {
   const width = 820
   const pad = 28
   const cardW = width - pad * 2
@@ -609,7 +630,7 @@ const renderReceiptCardBlob = async (data: ReceiptCardData): Promise<Blob | null
 
   ctx.fillStyle = '#2563EB'
   ctx.font = '700 12.5px system-ui, -apple-system, Segoe UI, sans-serif'
-  ctx.fillText('MALAYSIA INFLATION CALCULATOR · RECEIPT SUMMARY', left, headerTop + 18)
+  ctx.fillText(tAdvanced('receipt.header', undefined, loc), left, headerTop + 18)
 
   ctx.fillStyle = '#0F172A'
   ctx.font = '700 24px system-ui, -apple-system, Segoe UI, sans-serif'
@@ -624,7 +645,15 @@ const renderReceiptCardBlob = async (data: ReceiptCardData): Promise<Blob | null
   ctx.fillText(
     truncateText(
       ctx,
-      `${data.period1} → ${data.period2} · Official DOSM / OpenDOSM Data · ${new Date().toISOString().slice(0, 10)}`,
+      tAdvanced(
+        'receipt.metaLine',
+        {
+          p1: data.period1,
+          p2: data.period2,
+          date: new Date().toISOString().slice(0, 10),
+        },
+        loc
+      ),
       headerTextMaxW
     ),
     left,
@@ -669,7 +698,7 @@ const renderReceiptCardBlob = async (data: ReceiptCardData): Promise<Blob | null
     ctx.textAlign = 'center'
     ctx.fillStyle = '#334155'
     ctx.font = '600 11.5px system-ui, -apple-system, Segoe UI, sans-serif'
-    ctx.fillText('Explore basket', qrCenterX, qrY + qrBoxSize + 15)
+    ctx.fillText(tAdvanced('receipt.exploreBasket', undefined, loc), qrCenterX, qrY + qrBoxSize + 15)
 
     ctx.fillStyle = '#94A3B8'
     ctx.font = '500 9.5px system-ui, -apple-system, Segoe UI, sans-serif'
@@ -751,7 +780,7 @@ const renderReceiptCardBlob = async (data: ReceiptCardData): Promise<Blob | null
     if (data.cagr !== null) {
       ctx.fillStyle = '#64748B'
       ctx.font = '600 12px system-ui, -apple-system, Segoe UI, sans-serif'
-      ctx.fillText(`${fmtPct(data.cagr)} / yr`, right - 20, summaryY + 76)
+      ctx.fillText(`${fmtPct(data.cagr)} ${tCommon('common.perYear', undefined, loc)}`, right - 20, summaryY + 76)
     }
     ctx.textAlign = 'left'
   }
@@ -761,8 +790,10 @@ const renderReceiptCardBlob = async (data: ReceiptCardData): Promise<Blob | null
 
 export const generateCpiReceiptPng = async (
   snapshot: CpiBasketSnapshot,
-  title = 'Custom Malaysia CPI Basket'
+  title?: string,
+  loc: Locale = locale.value
 ): Promise<Blob | null> => {
+  const effectiveTitle = title || tAdvanced('bar.defaultCustomCpi', undefined, loc)
   const res = calculateBasketResult({
     items: snapshot.items,
     inputMode: snapshot.inputMode,
@@ -772,49 +803,73 @@ export const generateCpiReceiptPng = async (
     month1: snapshot.month1,
     year2: snapshot.year2,
     month2: snapshot.month2,
+    locale: loc,
   })
   if (!res.valid) return null
 
   const p1 =
     snapshot.granularity === 'm'
-      ? formatMonthLabel(snapshot.year1, snapshot.month1)
+      ? formatMonthLabel(snapshot.year1, snapshot.month1, loc)
       : String(snapshot.year1)
   const p2 =
     snapshot.granularity === 'm'
-      ? formatMonthLabel(snapshot.year2, snapshot.month2)
+      ? formatMonthLabel(snapshot.year2, snapshot.month2, loc)
       : String(snapshot.year2)
 
   const sortedRows = [...res.rows].sort(
     (a, b) => Math.abs(b.contributionPp) - Math.abs(a.contributionPp)
   )
 
-  return renderReceiptCardBlob({
-    title,
-    subtitle: `${res.rows.length} MCOICOP 2018 categories · National Malaysia (${snapshot.granularity === 'm' ? 'Monthly' : 'Yearly Avg'})`,
-    period1: p1,
-    period2: p2,
-    value1Rm: res.totalValue1,
-    value2Rm: res.totalValue2,
-    changePct: res.totalChangePct,
-    cagr: res.cagr,
-    benchmarkLine:
-      res.overallChangePct !== null && res.spreadVsOverallPp !== null
-        ? `Official Malaysia CPI: ${fmtPct(res.overallChangePct)} (${res.spreadVsOverallPp >= 0 ? '+' : ''}${res.spreadVsOverallPp.toFixed(2)} pp spread)`
-        : undefined,
-    shareUrl: buildCpiShareUrl(snapshot, title),
-    lines: sortedRows.map((r) => ({
-      label: `${r.category.code} · ${r.category.descEn}`,
-      sublabel: `Weight ${r.sharePct.toFixed(1)}% · Driver ${r.contributionPp >= 0 ? '+' : ''}${r.contributionPp.toFixed(1)} pp`,
-      v1: `RM ${fmtRm(r.value1)}`,
-      v2: `RM ${fmtRm(r.value2)}`,
-      pct: fmtPct(r.changePct),
-    })),
-  })
+  const modeLabel =
+    snapshot.granularity === 'm'
+      ? tCommon('common.monthly', undefined, loc)
+      : tCommon('common.yearlyAvg', undefined, loc)
+
+  return renderReceiptCardBlob(
+    {
+      title: effectiveTitle,
+      subtitle: tAdvanced('receipt.cpiSubtitle', { n: res.rows.length, mode: modeLabel }, loc),
+      period1: p1,
+      period2: p2,
+      value1Rm: res.totalValue1,
+      value2Rm: res.totalValue2,
+      changePct: res.totalChangePct,
+      cagr: res.cagr,
+      benchmarkLine:
+        res.overallChangePct !== null && res.spreadVsOverallPp !== null
+          ? tAdvanced(
+              'receipt.cpiBenchmark',
+              {
+                pct: fmtPct(res.overallChangePct),
+                spread: `${res.spreadVsOverallPp >= 0 ? '+' : ''}${res.spreadVsOverallPp.toFixed(2)}`,
+              },
+              loc
+            )
+          : undefined,
+      shareUrl: buildCpiShareUrl(snapshot, effectiveTitle),
+      lines: sortedRows.map((r) => ({
+        label: `${r.category.code} · ${pickCategoryText(r.category, loc).primary}`,
+        sublabel: tAdvanced(
+          'receipt.cpiRowSub',
+          {
+            w: r.sharePct.toFixed(1),
+            d: `${r.contributionPp >= 0 ? '+' : ''}${r.contributionPp.toFixed(1)}`,
+          },
+          loc
+        ),
+        v1: `RM ${fmtRm(r.value1)}`,
+        v2: `RM ${fmtRm(r.value2)}`,
+        pct: fmtPct(r.changePct),
+      })),
+    },
+    loc
+  )
 }
 
 export const generatePriceCatcherReceiptPng = async (
   snapshot: PriceCatcherSnapshot,
-  title?: string
+  title?: string,
+  loc: Locale = locale.value
 ): Promise<Blob | null> => {
   const premise = getPriceCatcherPremiseByCode(snapshot.premiseCode)
   if (!premise) return null
@@ -828,46 +883,71 @@ export const generatePriceCatcherReceiptPng = async (
     ym2: snapshot.ym2,
     allowFallback: snapshot.allowFallback,
     shard,
+    locale: loc,
   })
   if (!res.ready || res.matchedCount === 0) return null
 
-  const p1 = formatYearMonthLabel(snapshot.ym1)
-  const p2 = formatYearMonthLabel(snapshot.ym2)
+  const p1 = formatYearMonthLabel(snapshot.ym1, loc)
+  const p2 = formatYearMonthLabel(snapshot.ym2, loc)
 
-  return renderReceiptCardBlob({
-    title: title || premise.n,
-    subtitle: `${premise.t} · ${premise.d}, ${premise.s} (${res.matchedCount}/${res.totalCount} items matched)`,
-    period1: p1,
-    period2: p2,
-    value1Rm: res.total1Rm,
-    value2Rm: res.total2Rm,
-    changePct: res.changePct,
-    cagr: res.cagr,
-    benchmarkLine: `Cost difference: ${res.deltaRm >= 0 ? '+' : '-'}RM ${fmtRm(Math.abs(res.deltaRm))} · KPDN PriceCatcher monthly avg`,
-    shareUrl: buildPriceCatcherShareUrl(snapshot, title || premise.n),
-    lines: res.rows
-      .filter((r) => r.matched)
-      .map((r) => ({
-        label: `${r.qty}× ${r.item.n}`,
-        sublabel: `${r.item.u} · ${r.item.k}`,
-        v1: `RM ${fmtRm(r.subtotal1 ?? 0)}`,
-        v2: `RM ${fmtRm(r.subtotal2 ?? 0)}`,
-        pct: r.changePct !== null ? fmtPct(r.changePct) : '—',
-      })),
-  })
+  return renderReceiptCardBlob(
+    {
+      title: title || premise.n,
+      subtitle: tAdvanced(
+        'receipt.pcSubtitle',
+        {
+          type: premise.t,
+          district: premise.d,
+          state: premise.s,
+          m: res.matchedCount,
+          t: res.totalCount,
+        },
+        loc
+      ),
+      period1: p1,
+      period2: p2,
+      value1Rm: res.total1Rm,
+      value2Rm: res.total2Rm,
+      changePct: res.changePct,
+      cagr: res.cagr,
+      benchmarkLine: tAdvanced(
+        'receipt.pcBenchmark',
+        {
+          delta: `${res.deltaRm >= 0 ? '+' : '-'}RM ${fmtRm(Math.abs(res.deltaRm))}`,
+        },
+        loc
+      ),
+      shareUrl: buildPriceCatcherShareUrl(snapshot, title || premise.n),
+      lines: res.rows
+        .filter((r) => r.matched)
+        .map((r) => ({
+          label: `${r.qty}× ${r.item.n}`,
+          sublabel: `${r.item.u} · ${r.item.k}`,
+          v1: `RM ${fmtRm(r.subtotal1 ?? 0)}`,
+          v2: `RM ${fmtRm(r.subtotal2 ?? 0)}`,
+          pct: r.changePct !== null ? fmtPct(r.changePct) : '—',
+        })),
+    },
+    loc
+  )
 }
 
 export const suggestDefaultBasketName = (
   kind: 'cpi' | 'pricecatcher',
   premiseCode?: number | null,
-  itemCount = 0
+  itemCount = 0,
+  loc: Locale = locale.value
 ): string => {
   if (kind === 'pricecatcher' && premiseCode) {
     const p = getPriceCatcherPremiseByCode(premiseCode)
-    if (p) return `${p.n} (${itemCount} items)`
+    if (p) {
+      return tAdvanced('bar.defaultPcPremiseName', { premise: p.n, n: itemCount }, loc)
+    }
   }
   const today = new Date().toISOString().slice(0, 10)
-  return kind === 'pricecatcher' ? `PriceCatcher Cart (${today})` : `My CPI Basket (${today})`
+  return kind === 'pricecatcher'
+    ? tAdvanced('bar.defaultPcName', { date: today }, loc)
+    : tAdvanced('bar.defaultCpiName', { date: today }, loc)
 }
 
 export { getPriceCatcherItemByCode }

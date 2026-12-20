@@ -7,7 +7,7 @@
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5">
       <div class="flex items-center gap-2">
         <span class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
-          Value Progression
+          {{ tCommon('chart.valueProgression') }}
         </span>
         <span class="text-xs text-gray-400 dark:text-gray-500">
           {{ getPointLabel(points[0]) }} – {{ getPointLabel(points[points.length - 1]) }}
@@ -29,7 +29,7 @@
 
     <!-- Single-Period Fallback -->
     <p v-if="points.length === 1" class="text-xs text-gray-500 dark:text-gray-400 py-4 text-center">
-      Select two different periods to view progression over time.
+      {{ tCommon('chart.singlePeriodFallback') }}
     </p>
 
     <!-- SVG Line Chart -->
@@ -39,7 +39,7 @@
         :viewBox="`0 0 ${SVG_WIDTH} ${SVG_HEIGHT}`"
         class="w-full h-auto select-none touch-pan-y overflow-visible"
         role="img"
-        :aria-label="`Equivalent RM progression from ${getPointLabel(points[0])} to ${getPointLabel(points[points.length - 1])}`"
+        :aria-label="tCommon('chart.svgAria', { from: getPointLabel(points[0]), to: getPointLabel(points[points.length - 1]) })"
       >
         <defs>
           <linearGradient :id="gradientId" x1="0" y1="0" x2="0" y2="1">
@@ -159,6 +159,7 @@ let chartSeq = 0
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import type { ChartPoint } from '@/types/chart'
+import { tCommon } from '@/i18n/common'
 import { theme } from '@/state/themeState'
 
 const props = defineProps<{

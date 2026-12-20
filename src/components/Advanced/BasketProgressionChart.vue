@@ -7,7 +7,7 @@
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
       <div class="flex items-center gap-2">
         <span class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
-          Value Progression
+          {{ tCommon('chart.valueProgression') }}
         </span>
         <span class="text-xs text-gray-400 dark:text-gray-500 tabular-nums">
           {{ series[0].label }} – {{ series[series.length - 1].label }}
@@ -25,10 +25,10 @@
             @change="emit('update:showBenchmark', ($event.target as HTMLInputElement).checked)"
             class="rounded border-gray-300 dark:border-gray-600 text-emerald-600 focus:ring-emerald-500 dark:bg-gray-800 h-3.5 w-3.5"
           />
-          <span>Official CPI</span>
+          <span>{{ tAdvanced('bchart.officialCpi') }}</span>
         </label>
 
-        <div class="inline-flex rounded-md shadow-sm" role="group" aria-label="Chart view">
+        <div class="inline-flex rounded-md shadow-sm" role="group" :aria-label="tAdvanced('bchart.viewAria')">
           <button
             type="button"
             @click="emit('update:viewMode', 'line')"
@@ -39,7 +39,7 @@
                 : 'border-gray-300 bg-white text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700'
             "
           >
-            Basket vs CPI
+            {{ tAdvanced('bchart.viewLine') }}
           </button>
           <button
             type="button"
@@ -51,7 +51,7 @@
                 : 'border-gray-300 bg-white text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700'
             "
           >
-            By Category
+            {{ tAdvanced('bchart.viewStacked') }}
           </button>
         </div>
       </div>
@@ -70,7 +70,7 @@
           RM {{ formatRmFull(activePoint.basketValue) }}
         </span>
         <span class="text-xs text-gray-500 dark:text-gray-400 tabular-nums">
-          (Index {{ activePoint.rebasedIndex.toFixed(1) }})
+          {{ tAdvanced('bchart.indexReadout', { val: activePoint.rebasedIndex.toFixed(1) }) }}
         </span>
       </div>
 
@@ -80,7 +80,7 @@
       >
         <span class="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400 font-medium">
           <span class="inline-block w-3 border-t-2 border-dashed border-emerald-500 dark:border-emerald-400"></span>
-          Official CPI: RM {{ formatRmFull(activePoint.overallValue) }}
+          {{ tAdvanced('bchart.officialCpiReadout', { val: formatRmFull(activePoint.overallValue) }) }}
         </span>
         <span
           class="font-medium"
@@ -100,7 +100,7 @@
       v-if="series.length === 1"
       class="text-xs text-gray-500 dark:text-gray-400 py-5 text-center"
     >
-      Select two different periods to view basket progression over time.
+      {{ tAdvanced('bchart.singlePeriodFallback') }}
     </p>
 
     <!-- SVG Chart -->
@@ -110,7 +110,7 @@
         :viewBox="`0 0 ${SVG_WIDTH} ${SVG_HEIGHT}`"
         class="w-full h-auto select-none touch-pan-y overflow-visible"
         role="img"
-        :aria-label="`Custom basket RM progression from ${series[0].label} to ${series[series.length - 1].label}`"
+        :aria-label="tAdvanced('bchart.svgAria', { from: series[0].label, to: series[series.length - 1].label })"
       >
         <defs>
           <linearGradient :id="gradientId" x1="0" y1="0" x2="0" y2="1">
@@ -309,6 +309,10 @@ let advChartSeq = 0
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { pickCategoryText } from '@/i18n'
+import { tCommon } from '@/i18n/common'
+import { tAdvanced } from '@/i18n/advanced'
+import { locale } from '@/state/localeState'
 import { theme } from '@/state/themeState'
 import type { BasketBreakdownRow, BasketProgressionPoint } from '@/types/advancedCpi'
 
@@ -460,7 +464,7 @@ const stackSlices = computed<StackSlice[]>(() => {
 
   const slices: StackSlice[] = top.map((r) => ({
     id: r.category.code,
-    label: `${r.category.code} ${r.category.descEn}`,
+    label: `${r.category.code} ${pickCategoryText(r.category, locale.value).primary}`,
     codes: [r.category.code],
     color: props.colorByCode[r.category.code] ?? '#3B82F6',
   }))
@@ -468,7 +472,7 @@ const stackSlices = computed<StackSlice[]>(() => {
   if (rest.length > 0) {
     slices.push({
       id: '__other__',
-      label: `Other (${rest.length} categories)`,
+      label: tAdvanced('bchart.otherBucket', { n: rest.length }),
       codes: rest.map((r) => r.category.code),
       color: '#94A3B8',
     })

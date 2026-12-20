@@ -3,7 +3,7 @@
     v-if="isMonthlyActive && monthlyLoadState.loading && !monthlyLoadState.loaded"
     class="py-4 text-center text-sm text-gray-500 dark:text-gray-400"
   >
-    Loading monthly data...
+    {{ tCommon('common.loadingMonthly') }}
   </div>
 
   <div v-else-if="hasValidData" class="space-y-4 text-sm text-gray-700 dark:text-gray-300">
@@ -11,7 +11,7 @@
     <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
       <div class="rounded-md border border-gray-200 dark:border-gray-700 bg-gray-50/70 dark:bg-gray-900/50 p-3">
         <p class="text-xs font-medium text-gray-500 dark:text-gray-400">
-          {{ period1Label }} {{ description }}
+          {{ period1CardTitle }}
         </p>
         <p class="mt-1 text-base font-semibold text-gray-900 dark:text-gray-100 tabular-nums">
           {{ formatMetric(index1!) }}
@@ -23,7 +23,7 @@
 
       <div class="rounded-md border border-gray-200 dark:border-gray-700 bg-gray-50/70 dark:bg-gray-900/50 p-3">
         <p class="text-xs font-medium text-gray-500 dark:text-gray-400">
-          {{ period2Label }} {{ description }}
+          {{ period2CardTitle }}
         </p>
         <p class="mt-1 text-base font-semibold text-gray-900 dark:text-gray-100 tabular-nums">
           {{ formatMetric(index2!) }}
@@ -34,7 +34,7 @@
       </div>
 
       <div class="col-span-2 sm:col-span-1 rounded-md border border-gray-200 dark:border-gray-700 bg-gray-50/70 dark:bg-gray-900/50 p-3">
-        <p class="text-xs font-medium text-gray-500 dark:text-gray-400">Total Change</p>
+        <p class="text-xs font-medium text-gray-500 dark:text-gray-400">{{ tCommon('common.totalChange') }}</p>
         <p
           class="mt-1 text-base font-semibold tabular-nums"
           :class="changePct >= 0 ? 'text-blue-600 dark:text-blue-400' : 'text-emerald-700 dark:text-emerald-400'"
@@ -43,10 +43,10 @@
         </p>
         <p v-if="cagr !== null || spanNote" class="text-xs text-gray-500 dark:text-gray-400 tabular-nums">
           <template v-if="cagr !== null && spanNote">
-            {{ formatSignedPct(cagr) }} / yr · {{ spanNote }}
+            {{ formatSignedPct(cagr) }} {{ tCommon('common.perYear') }} · {{ spanNote }}
           </template>
           <template v-else-if="cagr !== null">
-            {{ formatSignedPct(cagr) }} / yr
+            {{ formatSignedPct(cagr) }} {{ tCommon('common.perYear') }}
           </template>
           <template v-else>
             {{ spanNote }}
@@ -76,7 +76,7 @@
   </div>
 
   <div v-else class="py-4 text-center text-sm text-gray-500 dark:text-gray-400">
-    No data available for the selected period.
+    {{ tCommon('common.noDataPeriod') }}
   </div>
 </template>
 
@@ -84,7 +84,6 @@
 import { computed } from 'vue'
 import InflationLineChart from './InflationLineChart.vue'
 import {
-  SIMPLE_MONTH_NAMES,
   SIMPLE_YTD_MONTHS,
   SIMPLE_YTD_YEAR,
   formatSimplePeriodShort,
@@ -96,7 +95,11 @@ import {
   getSimpleMonthlyLoadState,
   supportsMonthlyMode,
 } from '@/services/inflationService'
+import { formatShortSpan, getMonthNames } from '@/i18n'
+import { tCommon } from '@/i18n/common'
+import { tSimple } from '@/i18n/simple'
 import { calculatorState } from '@/state/calculatorState'
+import { locale } from '@/state/localeState'
 import { ChartPoint } from '@/types/chart'
 import { InflationType } from '@/types/InflatitonTypeEnum'
 import { MalaysiaPart } from '@/types/malaysiaPartEnum'
@@ -147,7 +150,8 @@ const series = computed<ChartPoint[]>(() => {
       month2.value,
       value1.value,
       inflationType.value,
-      part.value
+      part.value,
+      locale.value
     )
   }
   return getCPISeries(
@@ -163,39 +167,50 @@ const targetChartKey = computed(() => formatSimpleYearMonth(year2.value, month2.
 
 const period1Label = computed(() =>
   isMonthlyActive.value
-    ? formatSimplePeriodShort(year1.value, month1.value)
+    ? formatSimplePeriodShort(year1.value, month1.value, locale.value)
     : String(year1.value)
 )
 const period2Label = computed(() =>
   isMonthlyActive.value
-    ? formatSimplePeriodShort(year2.value, month2.value)
+    ? formatSimplePeriodShort(year2.value, month2.value, locale.value)
     : String(year2.value)
 )
 
-const ytdAvgLabel = `Jan–${SIMPLE_MONTH_NAMES[SIMPLE_YTD_MONTHS - 1]} avg`
+const ytdAvgLabel = computed(() =>
+  tCommon('common.ytdAvgSimple', {
+    month: getMonthNames(locale.value)[SIMPLE_YTD_MONTHS - 1] ?? '',
+  })
+)
 const isCpiType = computed(() => inflationType.value !== InflationType.BigMac)
 
 const period1Subtext = computed(() =>
   !isMonthlyActive.value && isCpiType.value && year1.value === SIMPLE_YTD_YEAR
-    ? ytdAvgLabel
+    ? ytdAvgLabel.value
     : ''
 )
 const period2Subtext = computed(() =>
   !isMonthlyActive.value && isCpiType.value && year2.value === SIMPLE_YTD_YEAR
-    ? ytdAvgLabel
+    ? ytdAvgLabel.value
     : ''
 )
 
-const description = computed(() => {
-  if (inflationType.value === InflationType.BigMac) return 'Big Mac Price'
-  if (inflationType.value === InflationType.CoreCPI) return 'Core CPI'
-  return 'CPI'
-})
+const formatPeriodCardTitle = (period: string): string => {
+  if (inflationType.value === InflationType.BigMac) {
+    return tSimple('cpiInfo.periodBigMac', { period })
+  }
+  if (inflationType.value === InflationType.CoreCPI) {
+    return tSimple('cpiInfo.periodCore', { period })
+  }
+  return tSimple('cpiInfo.periodCpi', { period })
+}
+
+const period1CardTitle = computed(() => formatPeriodCardTitle(period1Label.value))
+const period2CardTitle = computed(() => formatPeriodCardTitle(period2Label.value))
 
 const chartMetricLabel = computed(() => {
-  if (inflationType.value === InflationType.BigMac) return 'Big Mac'
-  if (inflationType.value === InflationType.CoreCPI) return 'Core CPI'
-  return 'CPI'
+  if (inflationType.value === InflationType.BigMac) return tSimple('cpiInfo.metricBigMac')
+  if (inflationType.value === InflationType.CoreCPI) return tSimple('cpiInfo.metricCore')
+  return tSimple('cpiInfo.metricCpi')
 })
 
 const chartMetricFormat = computed<'rm' | 'index'>(() =>
@@ -225,27 +240,25 @@ const cagr = computed(() => {
 
 const spanNote = computed(() => {
   if (!isMonthlyActive.value) return ''
-  const total = spanMonths.value
-  if (total === 0) return 'Same month'
-  const yrs = Math.floor(total / 12)
-  const mos = total % 12
-  if (yrs > 0 && mos > 0) return `${yrs}y ${mos}m`
-  if (yrs > 0) return `${yrs} ${yrs === 1 ? 'yr' : 'yrs'}`
-  return `${mos} ${mos === 1 ? 'mo' : 'mos'}`
+  return formatShortSpan(
+    spanMonths.value,
+    { zeroText: tCommon('common.sameMonth') },
+    locale.value
+  )
 })
 
 const contextNote = computed(() => {
   if (inflationType.value === InflationType.CoreCPI) {
-    return 'Core CPI (Indeks Teras, 2010 = 100) excludes volatile fresh food and price-administered items (e.g. fuel & utility tariffs) to track underlying inflation.'
+    return tSimple('cpiInfo.noteCore')
   }
   if (part.value === MalaysiaPart.LowIncome && inflationType.value !== InflationType.BigMac) {
-    return 'Low-Income CPI (2010 = 100) reflects expenditure weights of Malaysian households earning below RM 3,000/month.'
+    return tSimple('cpiInfo.noteLowIncome')
   }
   if (
     (part.value === MalaysiaPart.Urban || part.value === MalaysiaPart.Rural) &&
     inflationType.value !== InflationType.BigMac
   ) {
-    return 'Strata CPI (2010 = 100) separates official DOSM price indices for Urban (Bandar) and Rural (Luar Bandar) households.'
+    return tSimple('cpiInfo.noteStrata')
   }
   return ''
 })

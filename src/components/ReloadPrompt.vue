@@ -6,7 +6,7 @@
     class="fixed bottom-4 right-4 z-50 max-w-sm rounded-md border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-4 shadow-lg"
   >
     <p class="text-sm text-gray-700 dark:text-gray-200">
-      New version available. Reload to get the latest data and updates.
+      {{ tCommon('reload.message') }}
     </p>
     <div class="mt-3 flex justify-end space-x-2">
       <button
@@ -14,14 +14,14 @@
         @click="updateServiceWorker(true)"
         class="rounded-md bg-blue-500 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-600"
       >
-        Reload
+        {{ tCommon('reload.reload') }}
       </button>
       <button
         type="button"
         @click="needRefresh = false"
         class="rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 px-3 py-1.5 text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-600"
       >
-        Dismiss
+        {{ tCommon('reload.dismiss') }}
       </button>
     </div>
   </div>
@@ -30,6 +30,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount } from 'vue'
 import { useRegisterSW } from 'virtual:pwa-register/vue'
+import { tCommon } from '@/i18n/common'
 
 let intervalId: number | undefined
 let visibilityHandler: (() => void) | undefined

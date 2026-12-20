@@ -1,4 +1,7 @@
 import { reactive } from 'vue'
+import { formatTickMonth, pickCategoryText } from '@/i18n'
+import { tAdvanced } from '@/i18n/advanced'
+import { locale, type Locale } from '@/state/localeState'
 import { cpiMalaysia } from '@/assets/data/cpiMalaysia'
 import {
   SIMPLE_YTD_MONTHS,
@@ -296,10 +299,28 @@ export const BASKET_PRESETS: BasketPreset[] = [
   },
 ]
 
+export const getBasketPresets = (loc: Locale = locale.value): BasketPreset[] =>
+  BASKET_PRESETS.map((preset) => {
+    const keyMap: Record<string, { label: Parameters<typeof tAdvanced>[0]; desc: Parameters<typeof tAdvanced>[0] }> = {
+      'dosm-2024': { label: 'basket.preset.dosm2024.label', desc: 'basket.preset.dosm2024.desc' },
+      'urban-renter': { label: 'basket.preset.urbanRenter.label', desc: 'basket.preset.urbanRenter.desc' },
+      'family-household': { label: 'basket.preset.familyHousehold.label', desc: 'basket.preset.familyHousehold.desc' },
+      'food-commute': { label: 'basket.preset.foodCommute.label', desc: 'basket.preset.foodCommute.desc' },
+    }
+    const keys = keyMap[preset.id]
+    if (!keys) return preset
+    return {
+      ...preset,
+      shortLabel: tAdvanced(keys.label, undefined, loc),
+      description: tAdvanced(keys.desc, undefined, loc),
+    }
+  })
+
 export const searchAdvancedCategories = (
   query: string,
   levelFilter: AdvancedCategoryLevel | 'all' = 'all',
-  limit = 45
+  limit = 45,
+  loc: Locale = locale.value
 ): AdvancedCategory[] => {
   const trimmed = query.trim().toLowerCase()
   const pool =
@@ -318,6 +339,8 @@ export const searchAdvancedCategories = (
     const codeLower = cat.code.toLowerCase()
     const enLower = cat.descEn.toLowerCase()
     const bmLower = cat.descBm.toLowerCase()
+    const primaryLower = loc === 'ms' ? bmLower : enLower
+    const secondaryLower = loc === 'ms' ? enLower : bmLower
 
     const matchesAll = tokens.every(
       (tok) => codeLower.includes(tok) || enLower.includes(tok) || bmLower.includes(tok)
@@ -327,9 +350,9 @@ export const searchAdvancedCategories = (
     let rank = 5
     if (codeLower === trimmed) rank = 0
     else if (codeLower.startsWith(trimmed)) rank = 1
-    else if (enLower.startsWith(trimmed) || bmLower.startsWith(trimmed)) rank = 2
-    else if (enLower.includes(trimmed)) rank = 3
-    else if (bmLower.includes(trimmed)) rank = 4
+    else if (primaryLower.startsWith(trimmed) || secondaryLower.startsWith(trimmed)) rank = 2
+    else if (primaryLower.includes(trimmed)) rank = 3
+    else if (secondaryLower.includes(trimmed)) rank = 4
 
     scored.push({ cat, rank })
   }
@@ -343,18 +366,21 @@ export const searchAdvancedCategories = (
   return scored.slice(0, limit).map((s) => s.cat)
 }
 
-export const getCategoryParentPath = (cat: AdvancedCategory): string => {
-  if (cat.digits === 2) return 'Main COICOP 2018 Division'
+export const getCategoryParentPath = (
+  cat: AdvancedCategory,
+  loc: Locale = locale.value
+): string => {
+  if (cat.digits === 2) return tAdvanced('adder.mainDivision', undefined, loc)
   const parts: string[] = []
   const div = categoryMap.get(cat.division)
-  if (div) parts.push(`${div.code} ${div.descEn}`)
+  if (div) parts.push(`${div.code} ${pickCategoryText(div, loc).primary}`)
   if (cat.digits >= 4 && cat.group) {
     const grp = categoryMap.get(cat.group)
-    if (grp) parts.push(`${grp.code} ${grp.descEn}`)
+    if (grp) parts.push(`${grp.code} ${pickCategoryText(grp, loc).primary}`)
   }
   if (cat.digits === 5 && cat.classCode) {
     const cls = categoryMap.get(cat.classCode)
-    if (cls) parts.push(`${cls.code} ${cls.descEn}`)
+    if (cls) parts.push(`${cls.code} ${pickCategoryText(cls, loc).primary}`)
   }
   return parts.join(' › ')
 }
@@ -499,7 +525,9 @@ export const calculateBasketResult = (params: {
   month1: number
   year2: number
   month2: number
+  locale?: Locale
 }): BasketCalculationResult => {
+  const loc = params.locale ?? locale.value
   const emptyFail = (
     reason: BasketCalculationResult['reason']
   ): BasketCalculationResult => ({
@@ -686,8 +714,8 @@ export const calculateBasketResult = (params: {
       const { year, month } = parseYearMonth(ym)
       series.push({
         key: ym,
-        label: formatMonthLabel(year, month),
-        tickLabel: `${MONTH_NAMES[month - 1]} '${String(year).slice(-2)}`,
+        label: formatMonthLabel(year, month, loc),
+        tickLabel: formatTickMonth(year, month, loc),
         basketValue: ptBasketVal,
         rebasedIndex: ptRatioSum * 100,
         overallValue: overallVal,

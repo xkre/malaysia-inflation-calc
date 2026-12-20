@@ -6,10 +6,10 @@
       class="rounded-md border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800/40 p-8 text-center space-y-2"
     >
       <p class="text-sm font-medium text-gray-700 dark:text-gray-200">
-        Loading KPDN PriceCatcher premise &amp; item directory...
+        {{ tAdvanced('pc.loadingDir') }}
       </p>
       <p class="text-xs text-gray-500 dark:text-gray-400">
-        Monthly pre-aggregated OpenDOSM price archive (2022 – 2026)
+        {{ tAdvanced('pc.loadingArchive') }}
       </p>
     </div>
 
@@ -18,13 +18,13 @@
       v-else-if="lookupState.error"
       class="rounded-md border border-red-200 dark:border-red-800/70 bg-red-50 dark:bg-red-950/40 p-5 text-center space-y-2.5"
     >
-      <p class="text-sm font-medium text-red-800 dark:text-red-200">{{ lookupState.error }}</p>
+      <p class="text-sm font-medium text-red-800 dark:text-red-200">{{ lookupErrorDisplay }}</p>
       <button
         type="button"
         @click="retryInit"
         class="px-3 py-1.5 rounded-md text-xs font-medium bg-red-100 text-red-900 hover:bg-red-200 dark:bg-red-900/60 dark:text-red-100 dark:hover:bg-red-900 transition-colors"
       >
-        Retry
+        {{ tCommon('common.retry') }}
       </button>
     </div>
 
@@ -34,7 +34,7 @@
       <div
         class="grid grid-cols-2 gap-3"
         role="tablist"
-        aria-label="PriceCatcher main category"
+        :aria-label="tAdvanced('pc.catAria')"
       >
         <button
           type="button"
@@ -72,7 +72,7 @@
                     : 'text-gray-900 dark:text-gray-100'
                 "
               >
-                Groceries
+                {{ tAdvanced('pc.catGroceries') }}
               </span>
               <span
                 class="text-[11px] font-medium tabular-nums px-1.5 py-0.5 rounded"
@@ -86,7 +86,7 @@
               </span>
             </div>
             <p class="mt-0.5 text-[11px] text-gray-500 dark:text-gray-400 leading-snug">
-              Supermarkets, hypermarkets, markets &amp; sundry shops
+              {{ tAdvanced('pc.catGroceriesDesc') }}
             </p>
           </div>
         </button>
@@ -127,7 +127,7 @@
                     : 'text-gray-900 dark:text-gray-100'
                 "
               >
-                Eateries
+                {{ tAdvanced('pc.catEateries') }}
               </span>
               <span
                 class="text-[11px] font-medium tabular-nums px-1.5 py-0.5 rounded"
@@ -141,7 +141,7 @@
               </span>
             </div>
             <p class="mt-0.5 text-[11px] text-gray-500 dark:text-gray-400 leading-snug">
-              Restaurants, mamak, kopitiam, food courts &amp; medan selera
+              {{ tAdvanced('pc.catEateriesDesc') }}
             </p>
           </div>
         </button>
@@ -152,19 +152,24 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-sm font-semibold text-gray-900 dark:text-white">
-              {{ selectedCategory === 'eateries' ? '1. Select Eatery' : '1. Select Grocery Premise' }}
+              {{ selectedCategory === 'eateries' ? tAdvanced('pc.card1Eateries') : tAdvanced('pc.card1Groceries') }}
             </h2>
             <p class="text-xs text-gray-500 dark:text-gray-400">
-              {{ activeCategoryStats.premiseCount.toLocaleString() }}
-              {{ selectedCategory === 'eateries' ? 'surveyed eateries' : 'surveyed grocery premises' }}
-              across {{ activeCategoryStats.districtCount }} districts ({{ formatYm(meta.minMonth) }} – {{ formatYm(meta.maxMonth) }})
+              {{
+                tAdvanced(selectedCategory === 'eateries' ? 'pc.statsEateries' : 'pc.statsGroceries', {
+                  premises: activeCategoryStats.premiseCount.toLocaleString(),
+                  districts: activeCategoryStats.districtCount,
+                  min: formatYm(meta.minMonth),
+                  max: formatYm(meta.maxMonth),
+                })
+              }}
             </p>
           </div>
           <span
             v-if="lookupState.loadingShardSlug"
             class="text-xs text-blue-600 dark:text-blue-400 font-medium"
           >
-            Loading district prices...
+            {{ tAdvanced('pc.loadingDistrict') }}
           </span>
         </div>
 
@@ -183,8 +188,8 @@
               autocomplete="off"
               :placeholder="
                 selectedCategory === 'eateries'
-                  ? 'Quick search eateries (e.g. Nasi Kandar, Restoran, Medan Selera, Kopitiam, Foodcourt)...'
-                  : 'Quick search grocery premise (e.g. AEON, Mydin, Lotus, TF Value Mart, Pasar Besar Ipoh)...'
+                  ? tAdvanced('pc.premiseSearchEateries')
+                  : tAdvanced('pc.premiseSearchGroceries')
               "
               @focus="premiseDropdownOpen = true"
               @input="premiseDropdownOpen = true"
@@ -194,7 +199,7 @@
             <button
               v-if="premiseQuery"
               type="button"
-              aria-label="Clear premise search"
+              :aria-label="tAdvanced('pc.clearPremiseAria')"
               @click="premiseQuery = ''; premiseDropdownOpen = false"
               class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300"
             >
@@ -211,7 +216,7 @@
           >
             <div v-if="premiseSearchResults.length === 0" class="px-4 py-3 text-sm text-gray-500 dark:text-gray-400 space-y-1.5">
               <p>
-                No matching {{ selectedCategory === 'eateries' ? 'eateries' : 'grocery premises' }} found.
+                {{ selectedCategory === 'eateries' ? tAdvanced('pc.noPremiseEateries') : tAdvanced('pc.noPremiseGroceries') }}
               </p>
               <button
                 v-if="otherCategorySearchCount > 0"
@@ -219,8 +224,15 @@
                 @click="switchToOtherCategorySearch"
                 class="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline"
               >
-                Found {{ otherCategorySearchCount }} {{ otherCategorySearchCount === 1 ? 'match' : 'matches' }} in
-                {{ selectedCategory === 'eateries' ? 'Groceries' : 'Eateries' }} — Switch category
+                {{
+                  tAdvanced(
+                    otherCategorySearchCount === 1 ? 'pc.switchCatMatchSingular' : 'pc.switchCatMatchPlural',
+                    {
+                      n: otherCategorySearchCount,
+                      other: selectedCategory === 'eateries' ? tAdvanced('pc.catGroceries') : tAdvanced('pc.catEateries'),
+                    }
+                  )
+                }}
               </button>
             </div>
             <ul v-else class="max-h-64 overflow-y-auto divide-y divide-gray-100 dark:divide-gray-700">
@@ -235,7 +247,7 @@
                       {{ p.n }}
                     </span>
                     <span class="shrink-0 text-[11px] font-medium px-1.5 py-0.5 rounded bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300">
-                      {{ p.ic }} {{ selectedCategory === 'eateries' ? 'dishes' : 'items' }}
+                      {{ p.ic }} {{ selectedCategory === 'eateries' ? tAdvanced('pc.unitDishes') : tAdvanced('pc.unitItems') }}
                     </span>
                   </div>
                   <p class="text-xs text-gray-500 dark:text-gray-400 truncate mt-0.5">
@@ -251,7 +263,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label for="pc-state" class="block text-xs font-medium text-gray-600 dark:text-gray-400">
-              State
+              {{ tAdvanced('pc.state') }}
             </label>
             <select
               id="pc-state"
@@ -265,7 +277,7 @@
 
           <div>
             <label for="pc-district" class="block text-xs font-medium text-gray-600 dark:text-gray-400">
-              District
+              {{ tAdvanced('pc.district') }}
             </label>
             <select
               id="pc-district"
@@ -279,7 +291,7 @@
 
           <div>
             <label for="pc-type" class="block text-xs font-medium text-gray-600 dark:text-gray-400">
-              {{ selectedCategory === 'eateries' ? 'Eatery Type' : 'Store Type' }}
+              {{ selectedCategory === 'eateries' ? tAdvanced('pc.eateryType') : tAdvanced('pc.storeType') }}
             </label>
             <select
               id="pc-type"
@@ -288,7 +300,11 @@
               class="mt-1 block w-full rounded-md border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 py-1.5 px-2.5 text-sm focus:border-blue-500 dark:focus:border-blue-400 focus:outline-none focus:ring-blue-500 dark:focus:ring-blue-400"
             >
               <option value="all">
-                {{ selectedCategory === 'eateries' ? 'All eatery types' : 'All store types' }} ({{ districtPremises.length }})
+                {{
+                  selectedCategory === 'eateries'
+                    ? tAdvanced('pc.allEateryTypes', { n: districtPremises.length })
+                    : tAdvanced('pc.allStoreTypes', { n: districtPremises.length })
+                }}
               </option>
               <option v-for="pt in premiseTypeOptions" :key="pt" :value="pt">
                 {{ pt }}
@@ -299,7 +315,11 @@
 
         <div>
           <label for="pc-premise" class="block text-xs font-medium text-gray-600 dark:text-gray-400">
-            {{ selectedCategory === 'eateries' ? 'Eatery' : 'Premise' }} ({{ filteredPremises.length }})
+            {{
+              selectedCategory === 'eateries'
+                ? tAdvanced('pc.eateryLabel', { n: filteredPremises.length })
+                : tAdvanced('pc.premiseLabel', { n: filteredPremises.length })
+            }}
           </label>
           <select
             id="pc-premise"
@@ -308,7 +328,7 @@
             class="mt-1 block w-full rounded-md border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 py-2 px-3 text-sm focus:border-blue-500 dark:focus:border-blue-400 focus:outline-none focus:ring-blue-500 dark:focus:ring-blue-400"
           >
             <option v-for="p in filteredPremises" :key="p.c" :value="p.c">
-              {{ p.n }} ({{ p.t }} · {{ p.ic }} {{ selectedCategory === 'eateries' ? 'dishes' : 'items' }})
+              {{ p.n }} ({{ p.t }} · {{ p.ic }} {{ selectedCategory === 'eateries' ? tAdvanced('pc.unitDishes') : tAdvanced('pc.unitItems') }})
             </option>
           </select>
         </div>
@@ -330,11 +350,15 @@
             {{ activePremise.a }}
           </p>
           <p class="text-gray-500 dark:text-gray-400">
-            Surveyed months:
+            {{ tAdvanced('pc.surveyedMonths') }}
             <span class="font-medium text-gray-700 dark:text-gray-300">
               {{ formatYm(meta.dates[activePremise.fm]) }} – {{ formatYm(meta.dates[activePremise.lm]) }}
             </span>
-            · {{ activePremise.ic }} tracked {{ selectedCategory === 'eateries' ? 'dishes & drinks' : 'items' }}
+            {{
+              selectedCategory === 'eateries'
+                ? tAdvanced('pc.trackedDishes', { n: activePremise.ic })
+                : tAdvanced('pc.trackedItems', { n: activePremise.ic })
+            }}
           </p>
         </div>
 
@@ -342,13 +366,13 @@
           v-if="lookupState.shardError"
           class="rounded-md bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/70 p-3 text-xs text-red-700 dark:text-red-300 flex items-center justify-between gap-2"
         >
-          <span>{{ lookupState.shardError }}</span>
+          <span>{{ shardErrorDisplay }}</span>
           <button
             type="button"
             @click="reloadCurrentShard"
             class="font-semibold underline shrink-0"
           >
-            Retry
+            {{ tCommon('common.retry') }}
           </button>
         </div>
       </div>
@@ -357,7 +381,7 @@
       <div class="rounded-md border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800/40 p-4 space-y-3.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="text-sm font-semibold text-gray-900 dark:text-white">
-            2. Compare Monthly Basket Prices
+            {{ tAdvanced('pc.card2Title') }}
           </h2>
           <div class="flex flex-wrap gap-1.5">
             <button
@@ -365,21 +389,21 @@
               @click="applyMonthPreset(12)"
               class="px-2 py-1 rounded text-xs font-medium border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:border-blue-400 transition-colors"
             >
-              1 Yr
+              {{ tAdvanced('pc.preset1Yr') }}
             </button>
             <button
               type="button"
               @click="applyMonthPreset(24)"
               class="px-2 py-1 rounded text-xs font-medium border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:border-blue-400 transition-colors"
             >
-              2 Yrs
+              {{ tAdvanced('pc.preset2Yrs') }}
             </button>
             <button
               type="button"
               @click="applyMonthPreset(999)"
               class="px-2 py-1 rounded text-xs font-medium border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:border-blue-400 transition-colors"
             >
-              Since {{ activePremise ? meta.dates[activePremise.fm].slice(0, 4) : '2022' }}
+              {{ tAdvanced('pc.presetSince', { year: activePremise ? meta.dates[activePremise.fm].slice(0, 4) : '2022' }) }}
             </button>
           </div>
         </div>
@@ -387,7 +411,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label for="pc-ym1" class="block text-xs font-medium text-gray-600 dark:text-gray-400">
-              Starting Month (Baseline)
+              {{ tAdvanced('pc.ym1Label') }}
             </label>
             <select
               id="pc-ym1"
@@ -402,7 +426,7 @@
 
           <div>
             <label for="pc-ym2" class="block text-xs font-medium text-gray-600 dark:text-gray-400">
-              Target Month
+              {{ tAdvanced('pc.ym2Label') }}
             </label>
             <select
               id="pc-ym2"
@@ -423,8 +447,8 @@
             class="mt-0.5 rounded border-gray-300 dark:border-gray-600 text-blue-600 focus:ring-blue-500 dark:bg-gray-800 h-3.5 w-3.5"
           />
           <span>
-            <strong class="font-medium text-gray-800 dark:text-gray-200">Smooth missing months &amp; area fallbacks:</strong>
-            missing premise months are averaged across surrounding months up to 1 year (<span class="font-medium text-sky-700 dark:text-sky-300">Avg</span>). When checked, items still unavailable fall back to {{ activePremise?.d || 'district' }} median (<span class="font-medium text-amber-700 dark:text-amber-400">Dist.</span>), {{ activePremise?.s || 'state' }} average (<span class="font-medium text-red-700 dark:text-red-400">State</span>), and West/East Malaysia median (<span class="font-medium text-purple-700 dark:text-purple-300">Region</span>, carrying forward the last known regional median for items paused by KPDN such as Gardenia bread).
+            <strong class="font-medium text-gray-800 dark:text-gray-200">{{ tAdvanced('pc.fallbackTitle') }}</strong>
+            {{ ' ' + tAdvanced('pc.fallbackPart1') }}<span class="font-medium text-sky-700 dark:text-sky-300">{{ tAdvanced('pc.badgeAvg') }}</span>{{ tAdvanced('pc.fallbackPart2', { district: activePremise?.d || tAdvanced('pc.district').toLowerCase() }) }}<span class="font-medium text-amber-700 dark:text-amber-400">{{ tAdvanced('pc.badgeDist') }}</span>{{ tAdvanced('pc.fallbackPart3', { state: activePremise?.s || tAdvanced('pc.state').toLowerCase() }) }}<span class="font-medium text-red-700 dark:text-red-400">{{ tAdvanced('pc.badgeState') }}</span>{{ tAdvanced('pc.fallbackPart4') }}<span class="font-medium text-purple-700 dark:text-purple-300">{{ tAdvanced('pc.badgeRegion') }}</span>{{ tAdvanced('pc.fallbackPart5') }}
           </span>
         </label>
       </div>
@@ -435,15 +459,19 @@
           <div>
             <h2 class="text-sm font-semibold text-gray-900 dark:text-white">
               {{
-                selectedCategory === 'eateries'
-                  ? `3. Your Meal Order (${cart.length} ${cart.length === 1 ? 'item' : 'items'})`
-                  : `3. Your Grocery Cart (${cart.length} ${cart.length === 1 ? 'item' : 'items'})`
+                tAdvanced(selectedCategory === 'eateries' ? 'pc.card3Eateries' : 'pc.card3Groceries', {
+                  n: cart.length,
+                  unit: cart.length === 1 ? tAdvanced('pc.itemSingular') : tAdvanced('pc.itemPlural'),
+                })
               }}
             </h2>
             <p class="text-xs text-gray-500 dark:text-gray-400">
-              Showing {{ premiseCatalog.length }}
-              {{ selectedCategory === 'eateries' ? 'cooked dishes & drinks' : 'items' }}
-              observed at this {{ selectedCategory === 'eateries' ? 'eatery' : 'premise' }} (search in BM or English)
+              {{
+                tAdvanced(
+                  selectedCategory === 'eateries' ? 'pc.showingCatalogEateries' : 'pc.showingCatalogGroceries',
+                  { n: premiseCatalog.length }
+                )
+              }}
             </p>
           </div>
           <button
@@ -452,17 +480,17 @@
             @click="handleClearCart"
             class="text-xs text-gray-500 hover:text-red-600 dark:text-gray-400 dark:hover:text-red-400 transition-colors"
           >
-            {{ selectedCategory === 'eateries' ? 'Clear order' : 'Clear cart' }}
+            {{ selectedCategory === 'eateries' ? tAdvanced('pc.clearOrder') : tAdvanced('pc.clearCart') }}
           </button>
         </div>
 
         <!-- Preset Cart Pills -->
         <div class="flex flex-wrap items-center gap-1.5">
           <span class="text-xs font-medium text-gray-500 dark:text-gray-400 mr-1">
-            {{ selectedCategory === 'eateries' ? 'Preset order:' : 'Preset cart:' }}
+            {{ selectedCategory === 'eateries' ? tAdvanced('pc.presetOrderLabel') : tAdvanced('pc.presetCartLabel') }}
           </span>
           <button
-            v-for="preset in PRICE_CATCHER_PRESETS"
+            v-for="preset in cartPresets"
             :key="preset.id"
             type="button"
             :title="selectedCategory === 'eateries' ? preset.eateryDescription : preset.description"
@@ -493,8 +521,8 @@
               autocomplete="off"
               :placeholder="
                 selectedCategory === 'eateries'
-                  ? 'Add cooked dish or drink — e.g. Nasi Lemak, Roti Canai, Teh Tarik, Ayam Goreng, Mee...'
-                  : 'Add grocery item — e.g. Ayam, Chicken, Telur, Egg, Minyak, Rice, Milo...'
+                  ? tAdvanced('pc.itemSearchEateries')
+                  : tAdvanced('pc.itemSearchGroceries')
               "
               @focus="itemDropdownOpen = true"
               @input="itemDropdownOpen = true"
@@ -504,7 +532,7 @@
             <button
               v-if="itemQuery || itemDropdownOpen"
               type="button"
-              aria-label="Clear item search"
+              :aria-label="tAdvanced('pc.clearItemAria')"
               @click="itemQuery = ''; itemGroupFilter = 'all'; itemDropdownOpen = false"
               class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300"
             >
@@ -527,7 +555,7 @@
                   : 'border-gray-200 bg-white text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700'
               "
             >
-              All ({{ premiseCatalog.length }})
+              {{ tAdvanced('pc.allItems', { n: premiseCatalog.length }) }}
             </button>
             <button
               v-for="grp in itemGroups"
@@ -551,7 +579,7 @@
             class="absolute z-30 mt-1 w-full rounded-md border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-lg overflow-hidden"
           >
             <div v-if="filteredCatalog.length === 0" class="px-4 py-3 text-sm text-gray-500 dark:text-gray-400">
-              No matching items tracked at this premise.
+              {{ tAdvanced('pc.noMatchingItems') }}
             </div>
             <ul v-else class="max-h-72 overflow-y-auto divide-y divide-gray-100 dark:divide-gray-700">
               <li v-for="entry in filteredCatalog" :key="entry.item.c">
@@ -584,7 +612,7 @@
                             : 'bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300'
                         "
                       >
-                        {{ cartCodeSet.has(entry.item.c) ? '+1' : '+ Add' }}
+                        {{ cartCodeSet.has(entry.item.c) ? '+1' : tAdvanced('pc.addBtn') }}
                       </span>
                     </div>
                   </div>
@@ -594,29 +622,29 @@
                       v-if="entry.inBoth"
                       class="text-emerald-700 dark:text-emerald-400 font-medium"
                     >
-                      · Priced in both months
+                      {{ tAdvanced('pc.pricedBoth') }}
                     </span>
                     <span
                       v-else-if="entry.price2Rm !== null"
                       class="text-amber-600 dark:text-amber-400"
                     >
-                      · Priced in {{ formatYm(ym2) }} only
+                      {{ tAdvanced('pc.pricedOnlyIn', { ym: formatYm(ym2) }) }}
                     </span>
                     <span v-else class="text-gray-400">
-                      · Last RM {{ entry.latestPriceRm !== null ? formatRm(entry.latestPriceRm) : '—' }}
+                      {{ tAdvanced('pc.lastPrice', { val: entry.latestPriceRm !== null ? formatRm(entry.latestPriceRm) : '—' }) }}
                     </span>
                   </div>
                 </button>
               </li>
             </ul>
             <div class="bg-gray-50 dark:bg-gray-900/60 px-3.5 py-1.5 text-[11px] text-gray-500 dark:text-gray-400 border-t border-gray-100 dark:border-gray-700 flex justify-between items-center">
-              <span>Showing {{ filteredCatalog.length }} items</span>
+              <span>{{ tAdvanced('pc.showingItems', { n: filteredCatalog.length }) }}</span>
               <button
                 type="button"
                 @click="itemDropdownOpen = false"
                 class="text-blue-600 dark:text-blue-400 hover:underline font-medium"
               >
-                Done
+                {{ tCommon('common.done') }}
               </button>
             </div>
           </div>
@@ -628,10 +656,19 @@
           class="rounded-md border border-dashed border-gray-300 dark:border-gray-700 py-8 px-4 text-center space-y-2"
         >
           <p class="text-sm font-medium text-gray-700 dark:text-gray-300">
-            {{ selectedCategory === 'eateries' ? 'Your meal order is empty' : 'Your grocery cart is empty' }}
+            {{ selectedCategory === 'eateries' ? tAdvanced('pc.emptyCartEateries') : tAdvanced('pc.emptyCartGroceries') }}
           </p>
           <p class="text-xs text-gray-500 dark:text-gray-400">
-            Search {{ selectedCategory === 'eateries' ? 'dishes & drinks' : 'items' }} above or choose a preset {{ selectedCategory === 'eateries' ? 'order' : 'cart' }} (<strong>Household (Low-Income)</strong>, <strong>Household (High-Income)</strong>, <strong>Single Renter</strong>, or <strong>University Student</strong>) tailored to this {{ selectedCategory === 'eateries' ? 'eatery' : 'premise' }}.
+            {{
+              tAdvanced('pc.emptyCartHintPre', {
+                kind: selectedCategory === 'eateries' ? tAdvanced('pc.kindDishesDrinks') : tAdvanced('pc.kindItems'),
+                target: selectedCategory === 'eateries' ? tAdvanced('pc.targetOrder') : tAdvanced('pc.targetCart'),
+              })
+            }}<strong>{{ tAdvanced('pc.preset.householdLow.label') }}</strong>, <strong>{{ tAdvanced('pc.preset.householdHigh.label') }}</strong>, <strong>{{ tAdvanced('pc.preset.singleRenter.label') }}</strong>{{ tAdvanced('pc.emptyCartHintOr') }}<strong>{{ tAdvanced('pc.preset.universityStudent.label') }}</strong>{{
+              tAdvanced('pc.emptyCartHintPost', {
+                place: selectedCategory === 'eateries' ? tAdvanced('pc.placeEatery') : tAdvanced('pc.placePremise'),
+              })
+            }}
           </p>
         </div>
 
@@ -656,78 +693,84 @@
                   <span>
                     {{ formatYm(ym1) }}:
                     <strong class="font-medium text-gray-700 dark:text-gray-300">
-                      {{ row.unitPrice1 !== null ? `RM ${formatRm(row.unitPrice1)}` : 'N/A' }}
+                      {{ row.unitPrice1 !== null ? `RM ${formatRm(row.unitPrice1)}` : tAdvanced('pc.na') }}
                     </strong>
                     <span
                       v-if="row.source1 === 'premise-avg'"
-                      :title="`Averaged across ${row.monthsUsed1 ?? 'several'} nearby months at this premise`"
+                      :title="tAdvanced('pc.tipAvg', { n: row.monthsUsed1 ?? tAdvanced('pc.tipAvgFew') })"
                       class="ml-1 text-[10px] px-1 py-0.5 rounded bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800/70"
                     >
-                      Avg{{ row.monthsUsed1 ? ` (${row.monthsUsed1}m)` : '' }}
+                      {{ tAdvanced('pc.badgeAvg') }}{{ row.monthsUsed1 ? ` (${row.monthsUsed1}${locale === 'ms' ? 'b' : 'm'})` : '' }}
                     </span>
                     <span
                       v-else-if="row.source1 === 'district-type' || row.source1 === 'district'"
-                      title="Estimated using same-district median price"
+                      :title="tAdvanced('pc.tipDist')"
                       class="ml-1 text-[10px] px-1 py-0.5 rounded bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/70"
                     >
-                      Dist.
+                      {{ tAdvanced('pc.badgeDist') }}
                     </span>
                     <span
                       v-else-if="row.source1 === 'state-avg'"
-                      :title="`Estimated using ${activePremise?.s || 'state'} average price (1y premise &amp; district unavailable)`"
+                      :title="tAdvanced('pc.tipState', { state: activePremise?.s || tAdvanced('pc.state').toLowerCase() })"
                       class="ml-1 text-[10px] px-1 py-0.5 rounded bg-red-50 dark:bg-red-950/60 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800/70 font-medium"
                     >
-                      State
+                      {{ tAdvanced('pc.badgeState') }}
                     </span>
                     <span
                       v-else-if="row.source1 === 'region-med'"
                       :title="
                         row.lastObservedYm1
-                          ? `${row.regionLabel1 || 'Regional'} median carried forward (last KPDN survey: ${formatYm(row.lastObservedYm1)})`
-                          : `Estimated using ${row.regionLabel1 || 'Regional'} median price`
+                          ? tAdvanced('pc.tipRegionCarried', {
+                              region: getRegionText(row.regionLabel1),
+                              ym: formatYm(row.lastObservedYm1),
+                            })
+                          : tAdvanced('pc.tipRegion', { region: getRegionText(row.regionLabel1) })
                       "
                       class="ml-1 text-[10px] px-1 py-0.5 rounded bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800/70 font-medium"
                     >
-                      {{ row.regionLabel1 || 'Region' }}
+                      {{ getRegionText(row.regionLabel1) }}
                     </span>
                   </span>
                   <span>→</span>
                   <span>
                     {{ formatYm(ym2) }}:
                     <strong class="font-medium text-gray-700 dark:text-gray-300">
-                      {{ row.unitPrice2 !== null ? `RM ${formatRm(row.unitPrice2)}` : 'N/A' }}
+                      {{ row.unitPrice2 !== null ? `RM ${formatRm(row.unitPrice2)}` : tAdvanced('pc.na') }}
                     </strong>
                     <span
                       v-if="row.source2 === 'premise-avg'"
-                      :title="`Averaged across ${row.monthsUsed2 ?? 'several'} nearby months at this premise`"
+                      :title="tAdvanced('pc.tipAvg', { n: row.monthsUsed2 ?? tAdvanced('pc.tipAvgFew') })"
                       class="ml-1 text-[10px] px-1 py-0.5 rounded bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800/70"
                     >
-                      Avg{{ row.monthsUsed2 ? ` (${row.monthsUsed2}m)` : '' }}
+                      {{ tAdvanced('pc.badgeAvg') }}{{ row.monthsUsed2 ? ` (${row.monthsUsed2}${locale === 'ms' ? 'b' : 'm'})` : '' }}
                     </span>
                     <span
                       v-else-if="row.source2 === 'district-type' || row.source2 === 'district'"
-                      title="Estimated using same-district median price"
+                      :title="tAdvanced('pc.tipDist')"
                       class="ml-1 text-[10px] px-1 py-0.5 rounded bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/70"
                     >
-                      Dist.
+                      {{ tAdvanced('pc.badgeDist') }}
                     </span>
                     <span
                       v-else-if="row.source2 === 'state-avg'"
-                      :title="`Estimated using ${activePremise?.s || 'state'} average price (1y premise &amp; district unavailable)`"
+                      :title="tAdvanced('pc.tipState', { state: activePremise?.s || tAdvanced('pc.state').toLowerCase() })"
                       class="ml-1 text-[10px] px-1 py-0.5 rounded bg-red-50 dark:bg-red-950/60 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800/70 font-medium"
                     >
-                      State
+                      {{ tAdvanced('pc.badgeState') }}
                     </span>
                     <span
                       v-else-if="row.source2 === 'region-med'"
                       :title="
                         row.lastObservedYm2
-                          ? `${row.regionLabel2 || 'Regional'} median carried forward (last KPDN survey: ${formatYm(row.lastObservedYm2)})`
-                          : `Estimated using ${row.regionLabel2 || 'Regional'} median price`
+                          ? tAdvanced('pc.tipRegionCarried', {
+                              region: getRegionText(row.regionLabel2),
+                              ym: formatYm(row.lastObservedYm2),
+                            })
+                          : tAdvanced('pc.tipRegion', { region: getRegionText(row.regionLabel2) })
                       "
                       class="ml-1 text-[10px] px-1 py-0.5 rounded bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800/70 font-medium"
                     >
-                      {{ row.regionLabel2 || 'Region' }}
+                      {{ getRegionText(row.regionLabel2) }}
                     </span>
                   </span>
                 </div>
@@ -738,7 +781,7 @@
                 <div class="inline-flex items-center rounded-md border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800">
                   <button
                     type="button"
-                    aria-label="Decrease quantity"
+                    :aria-label="tAdvanced('pc.decreaseQtyAria')"
                     @click="stepQty(row.item.c, row.qty - 1)"
                     class="px-2 py-1 text-sm text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-l-md"
                   >
@@ -749,7 +792,7 @@
                   </span>
                   <button
                     type="button"
-                    aria-label="Increase quantity"
+                    :aria-label="tAdvanced('pc.increaseQtyAria')"
                     @click="stepQty(row.item.c, row.qty + 1)"
                     class="px-2 py-1 text-sm text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-r-md"
                   >
@@ -759,7 +802,7 @@
 
                 <div class="w-24 text-right tabular-nums leading-tight">
                   <div class="text-sm font-semibold text-gray-900 dark:text-gray-100">
-                    {{ row.subtotal2 !== null ? `RM ${formatRm(row.subtotal2)}` : 'No Data' }}
+                    {{ row.subtotal2 !== null ? `RM ${formatRm(row.subtotal2)}` : tCommon('common.noData') }}
                   </div>
                   <div
                     v-if="row.changePct !== null"
@@ -773,13 +816,13 @@
                     {{ formatSignedPct(row.changePct) }}
                   </div>
                   <div v-else class="text-[11px] text-amber-600 dark:text-amber-400">
-                    Unmatched
+                    {{ tAdvanced('pc.unmatched') }}
                   </div>
                 </div>
 
                 <button
                   type="button"
-                  :aria-label="`Remove ${row.item.n}`"
+                  :aria-label="tAdvanced('pc.removeItemAria', { name: row.item.n })"
                   @click="handleRemoveItem(row.item.c)"
                   class="p-1.5 rounded text-gray-400 hover:text-red-600 hover:bg-red-50 dark:text-gray-500 dark:hover:text-red-400 dark:hover:bg-red-950/40 transition-colors"
                 >
@@ -798,7 +841,7 @@
       <div class="border border-gray-300 dark:border-gray-700 dark:bg-gray-800/50 rounded-md overflow-hidden">
         <div class="p-5 text-center space-y-3">
           <p class="text-blue-500 dark:text-blue-400 text-xs sm:text-sm font-bold uppercase tracking-wider">
-            matched cart total in {{ formatYm(ym2) }}
+            {{ tAdvanced('pc.heroMatchedTotal', { ym: formatYm(ym2) }) }}
           </p>
 
           <div class="flex justify-center items-baseline space-x-1.5 dark:text-white">
@@ -816,7 +859,7 @@
                   ? formatRm(cartResult.total2Rm)
                   : cartResult.full2Rm > 0
                     ? formatRm(cartResult.full2Rm)
-                    : 'No Data'
+                    : tCommon('common.noData')
               }}
             </h2>
           </div>
@@ -824,32 +867,32 @@
           <p class="text-xs text-gray-500 dark:text-gray-400">
             {{ activePremise?.n }} ·
             <span class="font-medium text-gray-700 dark:text-gray-300">
-              {{ cartResult.matchedCount }} / {{ cartResult.totalCount }} items matched
+              {{ tAdvanced('pc.matchedRatio', { m: cartResult.matchedCount, t: cartResult.totalCount }) }}
             </span>
-            between {{ formatYm(ym1) }} and {{ formatYm(ym2) }}
+            {{ tAdvanced('pc.betweenMonths', { ym1: formatYm(ym1), ym2: formatYm(ym2) }) }}
             <span
               v-if="cartResult.averagedCount1 > 0 || cartResult.averagedCount2 > 0"
               class="text-sky-700 dark:text-sky-300"
             >
-              · {{ Math.max(cartResult.averagedCount1, cartResult.averagedCount2) }} smoothed via multi-month avg
+              {{ tAdvanced('pc.smoothedNote', { n: Math.max(cartResult.averagedCount1, cartResult.averagedCount2) }) }}
             </span>
             <span
               v-if="cartResult.estimatedCount1 > 0 || cartResult.estimatedCount2 > 0"
               class="text-amber-700 dark:text-amber-400"
             >
-              · {{ Math.max(cartResult.estimatedCount1, cartResult.estimatedCount2) }} via district median
+              {{ tAdvanced('pc.distNote', { n: Math.max(cartResult.estimatedCount1, cartResult.estimatedCount2) }) }}
             </span>
             <span
               v-if="cartResult.stateAvgCount1 > 0 || cartResult.stateAvgCount2 > 0"
               class="text-red-700 dark:text-red-400 font-medium"
             >
-              · {{ Math.max(cartResult.stateAvgCount1, cartResult.stateAvgCount2) }} via state avg
+              {{ tAdvanced('pc.stateNote', { n: Math.max(cartResult.stateAvgCount1, cartResult.stateAvgCount2) }) }}
             </span>
             <span
               v-if="cartResult.regionMedCount1 > 0 || cartResult.regionMedCount2 > 0"
               class="text-purple-700 dark:text-purple-300 font-medium"
             >
-              · {{ Math.max(cartResult.regionMedCount1, cartResult.regionMedCount2) }} via regional median
+              {{ tAdvanced('pc.regionNote', { n: Math.max(cartResult.regionMedCount1, cartResult.regionMedCount2) }) }}
             </span>
           </p>
         </div>
@@ -860,18 +903,18 @@
         >
           <div class="p-3.5">
             <p class="text-xs font-medium text-gray-500 dark:text-gray-400">
-              Baseline ({{ formatYm(ym1) }})
+              {{ tAdvanced('pc.kpiBaseline', { ym: formatYm(ym1) }) }}
             </p>
             <p class="mt-1 text-lg font-semibold text-gray-900 dark:text-gray-100 tabular-nums">
               RM {{ formatRm(cartResult.total1Rm) }}
             </p>
             <p class="text-xs text-gray-500 dark:text-gray-400">
-              Same {{ cartResult.matchedCount }} matched items
+              {{ tAdvanced('pc.kpiSameMatched', { n: cartResult.matchedCount }) }}
             </p>
           </div>
 
           <div class="p-3.5">
-            <p class="text-xs font-medium text-gray-500 dark:text-gray-400">Cart Price Change</p>
+            <p class="text-xs font-medium text-gray-500 dark:text-gray-400">{{ tAdvanced('pc.kpiCartChange') }}</p>
             <p
               class="mt-1 text-lg font-semibold tabular-nums"
               :class="
@@ -884,19 +927,19 @@
             </p>
             <p class="text-xs text-gray-500 dark:text-gray-400 tabular-nums">
               <template v-if="cartResult.cagr !== null">
-                {{ formatSignedPct(cartResult.cagr) }} / yr
+                {{ formatSignedPct(cartResult.cagr) }} {{ tCommon('common.perYear') }}
               </template>
-              <template v-else>Monthly comparison</template>
+              <template v-else>{{ tAdvanced('pc.kpiMonthlyComp') }}</template>
             </p>
           </div>
 
           <div class="p-3.5">
-            <p class="text-xs font-medium text-gray-500 dark:text-gray-400">Ringgit Difference</p>
+            <p class="text-xs font-medium text-gray-500 dark:text-gray-400">{{ tAdvanced('pc.kpiRinggitDiff') }}</p>
             <p class="mt-1 text-lg font-semibold text-gray-900 dark:text-gray-100 tabular-nums">
               {{ formatSignedRm(cartResult.deltaRm) }}
             </p>
             <p class="text-xs text-gray-500 dark:text-gray-400">
-              Monthly avg KPDN prices
+              {{ tAdvanced('pc.kpiMonthlyAvgKpdn') }}
             </p>
           </div>
         </div>
@@ -915,6 +958,9 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import PriceCatcherChart from './PriceCatcherChart.vue'
+import { tCommon } from '@/i18n/common'
+import { tAdvanced } from '@/i18n/advanced'
+import { locale } from '@/state/localeState'
 import {
   addCartItem,
   applyPriceCatcherPreset,
@@ -929,7 +975,6 @@ import {
   updateCartItemQty,
 } from '@/state/priceCatcherState'
 import {
-  PRICE_CATCHER_PRESETS,
   calculatePriceCatcherCart,
   getCachedDistrictShard,
   getCatalogForPremise,
@@ -939,6 +984,7 @@ import {
   getPriceCatcherPremiseByCode,
   getPriceCatcherPremises,
   getPriceCatcherPremisesByCategory,
+  getPriceCatcherPresets,
   getPriceCatcherStates,
   loadDistrictShard,
   priceCatcherLookupState,
@@ -975,6 +1021,34 @@ const meta = computed(() => {
   void lookupState.loaded
   return getPriceCatcherMeta()
 })
+
+const cartPresets = computed(() => getPriceCatcherPresets(locale.value))
+
+const lookupErrorDisplay = computed(() => {
+  if (lookupState.errorCode === 'lookup-load') return tAdvanced('pc.errLookupLoad')
+  if (lookupState.errorCode === 'gzip-unsupported') return tAdvanced('pc.errGzipUnsupported')
+  if (lookupState.errorCode === 'lookup-generic') {
+    return lookupState.error || tAdvanced('pc.errLookupGeneric')
+  }
+  return lookupState.error ?? ''
+})
+
+const shardErrorDisplay = computed(() => {
+  if (lookupState.shardErrorCode === 'shard-load') {
+    return tAdvanced('pc.errShardLoad', { slug: lookupState.shardErrorSlug ?? '' })
+  }
+  if (lookupState.shardErrorCode === 'gzip-unsupported') return tAdvanced('pc.errGzipUnsupported')
+  if (lookupState.shardErrorCode === 'shard-generic') {
+    return lookupState.shardError || tAdvanced('pc.errShardGeneric')
+  }
+  return lookupState.shardError ?? ''
+})
+
+const getRegionText = (region?: 'west' | 'east'): string => {
+  if (region === 'east') return tAdvanced('pc.regionEast')
+  if (region === 'west') return tAdvanced('pc.regionWest')
+  return tAdvanced('pc.badgeRegion')
+}
 
 const categoryStats = computed(() => {
   void lookupState.loaded
@@ -1124,10 +1198,12 @@ const cartResult = computed(() => {
     ym2: ym2.value,
     allowFallback: allowFallback.value,
     shard: activeShard.value,
+    locale: locale.value,
   })
 })
 
-const formatYm = (ym: string): string => (ym ? formatYearMonthLabel(ym) : '')
+const formatYm = (ym: string): string =>
+  ym ? formatYearMonthLabel(ym, locale.value) : ''
 
 const formatRm = (val: number): string =>
   val.toLocaleString('en-MY', {

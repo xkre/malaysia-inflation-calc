@@ -4,7 +4,7 @@
     <div class="space-y-2">
       <div class="flex items-center justify-between gap-2">
         <span class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
-          Quick Basket Presets (National Malaysia · 2D–5D)
+          {{ tAdvanced('basket.presetsHeading') }}
         </span>
         <button
           v-if="items.length > 0"
@@ -12,12 +12,12 @@
           @click="handleClearBasket"
           class="text-xs text-gray-500 hover:text-red-600 dark:text-gray-400 dark:hover:text-red-400 transition-colors"
         >
-          Clear all
+          {{ tAdvanced('basket.clearAll') }}
         </button>
       </div>
       <div class="flex flex-wrap gap-1.5">
         <button
-          v-for="preset in BASKET_PRESETS"
+          v-for="preset in basketPresets"
           :key="preset.id"
           type="button"
           :title="preset.description"
@@ -37,8 +37,8 @@
     <!-- Mode Toggles Row: Period Granularity + Weight Input Mode -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <div class="flex items-center justify-between sm:justify-start gap-3">
-        <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Period</span>
-        <div class="inline-flex rounded-md shadow-sm" role="group" aria-label="Period granularity">
+        <span class="text-sm font-medium text-gray-700 dark:text-gray-300">{{ tAdvanced('basket.period') }}</span>
+        <div class="inline-flex rounded-md shadow-sm" role="group" :aria-label="tCommon('common.periodGranularityAria')">
           <button
             type="button"
             @click="setGranularity('y')"
@@ -49,7 +49,7 @@
                 : 'border-gray-300 bg-white text-gray-600 hover:border-blue-500 hover:bg-blue-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:border-blue-400 dark:hover:bg-blue-900/30'
             "
           >
-            Yearly (Avg)
+            {{ tCommon('common.yearlyAvg') }}
           </button>
           <button
             type="button"
@@ -61,14 +61,14 @@
                 : 'border-gray-300 bg-white text-gray-600 hover:border-blue-500 hover:bg-blue-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:border-blue-400 dark:hover:bg-blue-900/30'
             "
           >
-            Monthly
+            {{ tCommon('common.monthly') }}
           </button>
         </div>
       </div>
 
       <div class="flex items-center justify-between sm:justify-end gap-3">
-        <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Weights</span>
-        <div class="inline-flex rounded-md shadow-sm" role="group" aria-label="Weight input mode">
+        <span class="text-sm font-medium text-gray-700 dark:text-gray-300">{{ tAdvanced('basket.weights') }}</span>
+        <div class="inline-flex rounded-md shadow-sm" role="group" :aria-label="tAdvanced('basket.weightInputModeAria')">
           <button
             type="button"
             @click="handleSetInputMode('weight')"
@@ -79,7 +79,7 @@
                 : 'border-gray-300 bg-white text-gray-600 hover:border-blue-500 hover:bg-blue-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:border-blue-400 dark:hover:bg-blue-900/30'
             "
           >
-            Total RM + %
+            {{ tAdvanced('basket.modeTotalPct') }}
           </button>
           <button
             type="button"
@@ -91,7 +91,7 @@
                 : 'border-gray-300 bg-white text-gray-600 hover:border-blue-500 hover:bg-blue-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:border-blue-400 dark:hover:bg-blue-900/30'
             "
           >
-            RM per Category
+            {{ tAdvanced('basket.modeRmPerCat') }}
           </button>
         </div>
       </div>
@@ -101,7 +101,7 @@
     <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
       <div>
         <label for="advanced-total-v1" class="block font-medium text-gray-700 dark:text-gray-300">
-          {{ inputMode === 'weight' ? 'Total Basket Value' : 'Total Basket Value (Sum of Rows)' }}
+          {{ inputMode === 'weight' ? tAdvanced('basket.totalValueLabel') : tAdvanced('basket.totalValueSumLabel') }}
         </label>
         <div class="mt-2 flex rounded-md">
           <span
@@ -130,13 +130,13 @@
 
       <div>
         <label for="advanced-year1" class="block font-medium text-gray-700 dark:text-gray-300">
-          From
+          {{ tAdvanced('basket.from') }}
         </label>
         <div v-if="granularity === 'y'" class="mt-2 flex rounded-md">
           <span
             class="inline-flex items-center rounded-l-md border border-r-0 border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-700/60 px-4 text-gray-700 dark:text-gray-200 font-medium"
           >
-            Year
+            {{ tCommon('common.year') }}
           </span>
           <input
             id="advanced-year1"
@@ -151,12 +151,12 @@
         <div v-else class="mt-2 flex rounded-md">
           <select
             v-model.number="month1"
-            aria-label="Start month"
+            :aria-label="tCommon('common.startMonthAria')"
             class="rounded-l-md border border-r-0 border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-700/60 pl-3 pr-8 text-gray-700 dark:text-gray-200 font-medium focus:border-blue-500 dark:focus:border-blue-400 focus:outline-none focus:ring-blue-500 dark:focus:ring-blue-400 h-12"
           >
             <option
-              v-for="(mLabel, idx) in MONTH_NAMES"
-              :key="mLabel"
+              v-for="(mLabel, idx) in monthNames"
+              :key="idx"
               :value="idx + 1"
               :disabled="idx + 1 > maxMonthForYear1"
             >
@@ -167,7 +167,7 @@
             id="advanced-year1"
             v-model.lazy.number="year1"
             type="number"
-            aria-label="Start year"
+            :aria-label="tCommon('common.startYearAria')"
             :min="validRange?.minYear ?? meta.minYear"
             :max="meta.maxYear"
             class="block w-full flex-1 rounded-none rounded-r-md border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 dark:placeholder-gray-500 focus:border-blue-500 dark:focus:border-blue-400 focus:ring-blue-500 dark:focus:ring-blue-400 h-12"
@@ -182,10 +182,10 @@
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 class="text-sm font-semibold text-gray-900 dark:text-white">
-            Basket Categories ({{ items.length }})
+            {{ tAdvanced('basket.categoriesHeading', { n: items.length }) }}
           </h2>
           <p v-if="validRange" class="text-xs text-gray-500 dark:text-gray-400">
-            Valid data range:
+            {{ tAdvanced('basket.validRangeLabel') }}
             <span class="font-medium text-gray-700 dark:text-gray-300">{{ validRangeLabel }}</span>
           </p>
         </div>
@@ -196,14 +196,14 @@
             @click="handleNormalize"
             class="px-2.5 py-1 rounded text-xs font-medium bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 dark:bg-blue-900/40 dark:text-blue-300 dark:border-blue-700/70 dark:hover:bg-blue-900/60 transition-colors"
           >
-            Normalize to 100%
+            {{ tAdvanced('basket.normalize100') }}
           </button>
           <button
             type="button"
             @click="handleEqualize"
             class="px-2.5 py-1 rounded text-xs font-medium bg-gray-100 text-gray-700 hover:bg-gray-200 border border-gray-200 dark:bg-gray-700/70 dark:text-gray-200 dark:border-gray-600 dark:hover:bg-gray-700 transition-colors"
           >
-            Equal Split
+            {{ tAdvanced('basket.equalSplit') }}
           </button>
         </div>
       </div>
@@ -221,10 +221,10 @@
         class="rounded-md border border-dashed border-gray-300 dark:border-gray-700 py-8 px-4 text-center space-y-2"
       >
         <p class="text-sm font-medium text-gray-700 dark:text-gray-300">
-          Your custom basket is empty
+          {{ tAdvanced('basket.emptyTitle') }}
         </p>
         <p class="text-xs text-gray-500 dark:text-gray-400">
-          Search above to add any of the 342 MCOICOP categories, or pick a quick preset.
+          {{ tAdvanced('basket.emptySub') }}
         </p>
       </div>
 
@@ -260,25 +260,25 @@
                     {{ entry.code }}
                   </span>
                   <span class="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
-                    {{ entry.category.descEn }}
+                    {{ catText(entry.category).primary }}
                   </span>
                 </div>
                 <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5 text-xs text-gray-500 dark:text-gray-400">
-                  <span v-if="hasDistinctBm(entry.category)" class="truncate">
-                    {{ entry.category.descBm }}
+                  <span v-if="catText(entry.category).hasDistinctSecondary" class="truncate">
+                    {{ catText(entry.category).secondary }}
                   </span>
                   <span
                     v-if="entry.category.minYear > 2010"
                     class="text-[11px] font-medium px-1.5 py-0.2 rounded bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/70"
                   >
-                    From {{ entry.category.minYear }}
+                    {{ tAdvanced('basket.fromYear', { year: entry.category.minYear }) }}
                   </span>
                   <span
                     v-if="entry.overlapParents.length > 0"
-                    :title="`Included inside parent category ${entry.overlapParents.join(', ')}`"
+                    :title="tAdvanced('basket.overlapTitle', { codes: entry.overlapParents.join(', ') })"
                     class="text-[11px] font-medium px-1.5 py-0.2 rounded bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800/70"
                   >
-                    Overlap with {{ entry.overlapParents.join(', ') }}
+                    {{ tAdvanced('basket.overlapBadge', { codes: entry.overlapParents.join(', ') }) }}
                   </span>
                 </div>
               </div>
@@ -293,7 +293,7 @@
                 max="100"
                 step="0.5"
                 :value="Math.min(100, entry.weight)"
-                :aria-label="`Weight slider for ${entry.category.descEn}`"
+                :aria-label="tAdvanced('basket.weightSliderAria', { name: catText(entry.category).primary })"
                 @input="onWeightChange(entry.code, ($event.target as HTMLInputElement).value)"
                 class="hidden sm:block w-20 accent-blue-600 dark:accent-blue-400 cursor-pointer"
               />
@@ -310,7 +310,11 @@
                   min="0"
                   step="any"
                   :value="entry.weight"
-                  :aria-label="`${inputMode === 'rm' ? 'RM amount' : 'Weight'} for ${entry.category.descEn}`"
+                  :aria-label="
+                    inputMode === 'rm'
+                      ? tAdvanced('basket.rmInputAria', { name: catText(entry.category).primary })
+                      : tAdvanced('basket.weightInputAria', { name: catText(entry.category).primary })
+                  "
                   @input="onWeightChange(entry.code, ($event.target as HTMLInputElement).value)"
                   class="w-20 sm:w-24 py-1.5 px-2 text-right text-sm tabular-nums border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:border-blue-500 dark:focus:border-blue-400 focus:ring-blue-500 dark:focus:ring-blue-400"
                   :class="inputMode === 'rm' ? 'rounded-r-md' : 'rounded-l-md'"
@@ -336,8 +340,8 @@
               <!-- Remove Button -->
               <button
                 type="button"
-                :aria-label="`Remove ${entry.category.descEn}`"
-                title="Remove category"
+                :aria-label="tAdvanced('basket.removeAria', { name: catText(entry.category).primary })"
+                :title="tAdvanced('basket.removeTitle')"
                 @click="handleRemoveCategory(entry.code)"
                 class="p-1.5 rounded text-gray-400 hover:text-red-600 hover:bg-red-50 dark:text-gray-500 dark:hover:text-red-400 dark:hover:bg-red-950/40 transition-colors"
               >
@@ -376,21 +380,21 @@
                   : 'text-amber-700 dark:text-amber-400'
             "
           >
-            <span>Total Weight: {{ rawWeightSum.toFixed(1) }}%</span>
+            <span>{{ tAdvanced('basket.totalWeight', { sum: rawWeightSum.toFixed(1) }) }}</span>
             <span v-if="rawWeightSum > 0 && !isExactly100" class="font-normal">
-              (auto-normalized to 100% in calculation)
+              {{ tAdvanced('basket.autoNormalized') }}
             </span>
             <span v-else-if="rawWeightSum <= 0" class="font-normal">
-              — enter at least one positive weight
+              {{ tAdvanced('basket.enterPositive') }}
             </span>
           </span>
         </div>
         <div v-else class="font-medium text-gray-700 dark:text-gray-300 tabular-nums">
-          Total Initial Spend: RM {{ formatRm(rawWeightSum) }}
+          {{ tAdvanced('basket.totalInitialSpend', { sum: formatRm(rawWeightSum) }) }}
         </div>
 
         <span class="text-gray-400 dark:text-gray-500">
-          Rebased Laspeyres Basket · National Malaysia CPI
+          {{ tAdvanced('basket.laspeyresFooter') }}
         </span>
       </div>
     </div>
@@ -414,7 +418,7 @@
     <div class="border border-gray-300 dark:border-gray-700 dark:bg-gray-800/50 rounded-md overflow-hidden">
       <div class="p-5 text-center space-y-4">
         <p class="text-blue-500 dark:text-blue-400 text-sm font-bold uppercase tracking-wider">
-          your custom basket is equivalent to
+          {{ tAdvanced('basket.heroEquivalent') }}
         </p>
 
         <div class="flex justify-center items-baseline space-x-1.5 dark:text-white">
@@ -433,21 +437,21 @@
             @click="retryMonthlyLoad"
             class="text-sm text-blue-600 dark:text-blue-400 hover:underline font-medium"
           >
-            Retry loading monthly data
+            {{ tCommon('common.retryMonthly') }}
           </button>
         </div>
 
         <div class="flex flex-wrap gap-2 justify-center items-center">
-          <p class="text-blue-500 dark:text-blue-400 text-sm font-bold uppercase tracking-wider">in</p>
+          <p class="text-blue-500 dark:text-blue-400 text-sm font-bold uppercase tracking-wider">{{ tCommon('common.inTarget') }}</p>
           <select
             v-if="granularity === 'm'"
             v-model.number="month2"
-            aria-label="Target month"
+            :aria-label="tCommon('common.targetMonthAria')"
             class="border border-gray-300 dark:border-gray-700 rounded-md py-1 pl-2.5 pr-7 text-sm font-medium text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800 focus:border-blue-500 dark:focus:border-blue-400 focus:outline-none focus:ring-blue-500 dark:focus:ring-blue-400"
           >
             <option
-              v-for="(mLabel, idx) in MONTH_NAMES"
-              :key="mLabel"
+              v-for="(mLabel, idx) in monthNames"
+              :key="idx"
               :value="idx + 1"
               :disabled="idx + 1 > maxMonthForYear2"
             >
@@ -457,7 +461,7 @@
           <input
             v-model.lazy.number="year2"
             type="number"
-            aria-label="Target year"
+            :aria-label="tCommon('common.targetYearAria')"
             :min="validRange?.minYear ?? meta.minYear"
             :max="meta.maxYear"
             class="border-none p-0 w-20 text-center bg-transparent dark:bg-transparent text-gray-900 dark:text-gray-100 focus:ring-0"
@@ -466,7 +470,7 @@
             v-if="granularity === 'y' && year2 === meta.ytdYear && meta.ytdMonths < 12"
             class="text-xs text-gray-500 dark:text-gray-400"
           >
-            (Jan–{{ MONTH_NAMES[meta.ytdMonths - 1] }} YTD)
+            {{ tCommon('common.ytdSuffix', { month: monthNames[meta.ytdMonths - 1] ?? '' }) }}
           </span>
         </div>
       </div>
@@ -477,7 +481,7 @@
         class="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-gray-200 dark:divide-gray-700 border-t border-gray-200 dark:border-gray-700 bg-gray-50/70 dark:bg-gray-900/50 text-left"
       >
         <div class="p-3.5">
-          <p class="text-xs font-medium text-gray-500 dark:text-gray-400">Personal Inflation</p>
+          <p class="text-xs font-medium text-gray-500 dark:text-gray-400">{{ tAdvanced('basket.kpiPersonalInflation') }}</p>
           <p
             class="mt-1 text-lg font-semibold tabular-nums"
             :class="
@@ -490,24 +494,24 @@
           </p>
           <p class="text-xs text-gray-500 dark:text-gray-400 tabular-nums">
             <template v-if="calcResult.cagr !== null">
-              {{ formatSignedPct(calcResult.cagr) }} / yr · {{ spanLabel }}
+              {{ formatSignedPct(calcResult.cagr) }} {{ tCommon('common.perYear') }} · {{ spanLabel }}
             </template>
             <template v-else>{{ spanLabel }}</template>
           </p>
         </div>
 
         <div class="p-3.5">
-          <p class="text-xs font-medium text-gray-500 dark:text-gray-400">Cost Difference</p>
+          <p class="text-xs font-medium text-gray-500 dark:text-gray-400">{{ tAdvanced('basket.kpiCostDiff') }}</p>
           <p class="mt-1 text-lg font-semibold text-gray-900 dark:text-gray-100 tabular-nums">
             {{ formatSignedRm(calcResult.totalDeltaRm) }}
           </p>
           <p class="text-xs text-gray-500 dark:text-gray-400 tabular-nums">
-            Basket Index: 100.0 → {{ calcResult.rebasedIndex2.toFixed(1) }}
+            {{ tAdvanced('basket.basketIndex', { val: calcResult.rebasedIndex2.toFixed(1) }) }}
           </p>
         </div>
 
         <div class="p-3.5">
-          <p class="text-xs font-medium text-gray-500 dark:text-gray-400">vs Official Overall CPI</p>
+          <p class="text-xs font-medium text-gray-500 dark:text-gray-400">{{ tAdvanced('basket.kpiVsOverall') }}</p>
           <template v-if="calcResult.overallChangePct !== null && calcResult.spreadVsOverallPp !== null">
             <p
               class="mt-1 text-lg font-semibold tabular-nums"
@@ -517,10 +521,15 @@
                   : 'text-emerald-700 dark:text-emerald-400'
               "
             >
-              {{ formatSignedPp(calcResult.spreadVsOverallPp) }}
+              {{ formatSignedPp(calcResult.spreadVsOverallPp, 2, locale) }}
             </p>
             <p class="text-xs text-gray-500 dark:text-gray-400 tabular-nums">
-              Official: {{ formatSignedPct(calcResult.overallChangePct) }} (RM {{ formatRm(calcResult.overallValue2 ?? 0) }})
+              {{
+                tAdvanced('basket.officialSummary', {
+                  pct: formatSignedPct(calcResult.overallChangePct),
+                  val: formatRm(calcResult.overallValue2 ?? 0),
+                })
+              }}
             </p>
           </template>
           <p v-else class="mt-1 text-sm text-gray-400 dark:text-gray-500">—</p>
@@ -558,6 +567,10 @@ import { computed, ref, watch } from 'vue'
 import BasketCategoryAdder from './BasketCategoryAdder.vue'
 import BasketProgressionChart from './BasketProgressionChart.vue'
 import BasketBreakdownTable from './BasketBreakdownTable.vue'
+import { formatShortSpan, formatSignedPp, getMonthNames, pickCategoryText } from '@/i18n'
+import { tCommon } from '@/i18n/common'
+import { tAdvanced } from '@/i18n/advanced'
+import { locale } from '@/state/localeState'
 import {
   addBasketCategory,
   advancedBasketState,
@@ -571,8 +584,6 @@ import {
 } from '@/state/advancedBasketState'
 import {
   ADVANCED_LEVEL_SHORT,
-  BASKET_PRESETS,
-  MONTH_NAMES,
   calculateBasketResult,
   detectBasketOverlaps,
   formatMonthLabel,
@@ -580,6 +591,7 @@ import {
   formatYearMonthLabel,
   getAdvancedCategory,
   getAdvancedMeta,
+  getBasketPresets,
   getBasketValidRange,
   getMaxMonthForYear,
   loadAdvancedMonthlyDatasets,
@@ -623,8 +635,12 @@ const {
 } = advancedBasketState
 
 const meta = getAdvancedMeta()
+const monthNames = computed(() => getMonthNames(locale.value))
+const basketPresets = computed(() => getBasketPresets(locale.value))
 const highlightedCode = ref<string | null>(null)
 let highlightTimer: number | null = null
+
+const catText = (cat: AdvancedCategory) => pickCategoryText(cat, locale.value)
 
 const existingCodes = computed(() => items.value.map((i) => i.code))
 const validRange = computed(() => getBasketValidRange(items.value))
@@ -693,11 +709,11 @@ const validRangeLabel = computed(() => {
   const r = validRange.value
   if (!r) return ''
   if (granularity.value === 'm') {
-    return `${formatYearMonthLabel(r.minMonth)} – ${formatYearMonthLabel(r.maxMonth)}`
+    return `${formatYearMonthLabel(r.minMonth, locale.value)} – ${formatYearMonthLabel(r.maxMonth, locale.value)}`
   }
   const ytd =
     r.maxYear === meta.ytdYear && meta.ytdMonths < 12
-      ? ` (Jan–${MONTH_NAMES[meta.ytdMonths - 1]} YTD)`
+      ? ` ${tCommon('common.ytdSuffix', { month: monthNames.value[meta.ytdMonths - 1] ?? '' })}`
       : ''
   return `${r.minYear} – ${r.maxYear}${ytd}`
 })
@@ -712,27 +728,28 @@ const calcResult = computed(() =>
     month1: month1.value,
     year2: year2.value,
     month2: month2.value,
+    locale: locale.value,
   })
 )
 
 const headlineDisplay = computed(() => {
   if (calcResult.value.valid) return formatRm(calcResult.value.totalValue2)
-  if (calcResult.value.reason === 'loading-monthly') return 'Loading monthly data...'
-  if (calcResult.value.reason === 'monthly-error') return 'Failed to load monthly data'
-  if (calcResult.value.reason === 'empty') return 'Add categories to calculate'
-  if (calcResult.value.reason === 'zero-weight') return 'Enter positive weights'
-  return 'No Data'
+  if (calcResult.value.reason === 'loading-monthly') return tCommon('common.loadingMonthly')
+  if (calcResult.value.reason === 'monthly-error') return tCommon('common.failedLoadMonthly')
+  if (calcResult.value.reason === 'empty') return tAdvanced('basket.reasonEmpty')
+  if (calcResult.value.reason === 'zero-weight') return tAdvanced('basket.reasonZeroWeight')
+  return tCommon('common.noData')
 })
 
 const period1ShortLabel = computed(() =>
   granularity.value === 'm'
-    ? formatMonthLabel(year1.value, month1.value)
+    ? formatMonthLabel(year1.value, month1.value, locale.value)
     : String(year1.value)
 )
 
 const period2ShortLabel = computed(() =>
   granularity.value === 'm'
-    ? formatMonthLabel(year2.value, month2.value)
+    ? formatMonthLabel(year2.value, month2.value, locale.value)
     : String(year2.value)
 )
 
@@ -745,14 +762,18 @@ const targetChartKey = computed<string | number>(() =>
 const spanLabel = computed(() => {
   if (granularity.value === 'm') {
     const months = Math.abs((year2.value - year1.value) * 12 + (month2.value - month1.value))
-    if (months === 0) return 'Same month'
-    if (months < 12) return `${months} ${months === 1 ? 'month' : 'months'}`
-    const yrs = Math.floor(months / 12)
-    const rem = months % 12
-    return rem === 0 ? `${yrs} ${yrs === 1 ? 'yr' : 'yrs'}` : `${yrs}y ${rem}m`
+    return formatShortSpan(
+      months,
+      { zeroText: tCommon('common.sameMonth'), fullUnderYear: true },
+      locale.value
+    )
   }
   const diff = Math.abs(year2.value - year1.value)
-  return diff === 0 ? 'Same year' : `${diff} ${diff === 1 ? 'yr' : 'yrs'}`
+  return formatShortSpan(
+    diff * 12,
+    { zeroText: tCommon('common.sameYear') },
+    locale.value
+  )
 })
 
 const outOfRangeInfo = computed(() => {
@@ -761,10 +782,18 @@ const outOfRangeInfo = computed(() => {
 
   if (granularity.value === 'y') {
     const lim = r.limitingMinYearCategory
-    const limText = lim ? ` (limited by ${lim.code} ${lim.descEn})` : ''
+    const limText = lim
+      ? tAdvanced('basket.limitedBy', {
+          code: lim.code,
+          name: catText(lim).primary,
+        })
+      : ''
     return {
-      message: `Selected period is outside this basket's common data range of ${r.minYear} – ${r.maxYear}${limText}.`,
-      buttonLabel: 'Clamp to valid range',
+      message: tAdvanced('basket.outOfRangeYearly', {
+        range: `${r.minYear} – ${r.maxYear}`,
+        lim: limText,
+      }),
+      buttonLabel: tAdvanced('basket.clampRange'),
       action: () => {
         if (!Number.isInteger(year1.value) || year1.value < r.minYear) year1.value = r.minYear
         else if (year1.value > r.maxYear) year1.value = r.maxYear
@@ -775,15 +804,23 @@ const outOfRangeInfo = computed(() => {
   }
 
   const lim = r.limitingMinMonthCategory
-  const limText = lim ? ` (limited by ${lim.code} ${lim.descEn})` : ''
+  const limText = lim
+    ? tAdvanced('basket.limitedBy', {
+        code: lim.code,
+        name: catText(lim).primary,
+      })
+    : ''
   const minP = parseYearMonth(r.minMonth)
   const maxP = parseYearMonth(r.maxMonth)
   const ym1 = Number.isInteger(year1.value) ? formatYearMonth(year1.value, month1.value) : ''
   const ym2 = Number.isInteger(year2.value) ? formatYearMonth(year2.value, month2.value) : ''
 
   return {
-    message: `Selected period is outside this basket's common monthly range of ${formatYearMonthLabel(r.minMonth)} – ${formatYearMonthLabel(r.maxMonth)}${limText}.`,
-    buttonLabel: 'Clamp to valid range',
+    message: tAdvanced('basket.outOfRangeMonthly', {
+      range: `${formatYearMonthLabel(r.minMonth, locale.value)} – ${formatYearMonthLabel(r.maxMonth, locale.value)}`,
+      lim: limText,
+    }),
+    buttonLabel: tAdvanced('basket.clampRange'),
     action: () => {
       if (!ym1 || ym1 < r.minMonth) {
         year1.value = minP.year
@@ -802,9 +839,6 @@ const outOfRangeInfo = computed(() => {
     },
   }
 })
-
-const hasDistinctBm = (cat: AdvancedCategory): boolean =>
-  cat.descBm.trim().toLowerCase() !== cat.descEn.trim().toLowerCase()
 
 const levelBadgeClass = (digits: AdvancedCategoryLevel): string => {
   if (digits === 2) {
@@ -914,10 +948,5 @@ const formatSignedRm = (val: number): string => {
 const formatSignedPct = (val: number): string => {
   const sign = val > 0 ? '+' : ''
   return `${sign}${val.toFixed(2)}%`
-}
-
-const formatSignedPp = (val: number): string => {
-  const sign = val > 0 ? '+' : ''
-  return `${sign}${val.toFixed(2)} pp`
 }
 </script>

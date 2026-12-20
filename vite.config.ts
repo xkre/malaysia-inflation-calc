@@ -4,7 +4,11 @@ import { fileURLToPath, URL } from 'node:url'
 import { defineConfig, type Plugin } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { VitePWA } from 'vite-plugin-pwa'
-import { ROUTE_SEO, SITE_ORIGIN, type RouteSeoConfig } from './src/seo/routeSeoContent.ts'
+import {
+  buildSeoSchemas,
+  ROUTE_SEO,
+  type RouteSeoConfig,
+} from './src/seo/routeSeoContent.ts'
 import { cpiMalaysia } from './src/assets/data/cpiMalaysia.ts'
 
 const escapeHtml = (value: string): string =>
@@ -62,75 +66,13 @@ const buildBenchmarkRowsHtml = (): string => {
         </div>`
 }
 
-const buildJsonLdHtml = (seo: RouteSeoConfig): string => {
-  const iconUrl = `${SITE_ORIGIN}/icon-192x192.png`
-
-  const webSiteSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'WebSite',
-    name: 'Malaysia Inflation Calculator',
-    alternateName: ['Kalkulator Inflasi Malaysia', 'inflation-calc.xkre.me'],
-    url: `${SITE_ORIGIN}/`,
-    publisher: {
-      '@type': 'Organization',
-      name: 'Malaysia Inflation Calculator',
-      url: `${SITE_ORIGIN}/`,
-      logo: {
-        '@type': 'ImageObject',
-        url: iconUrl,
-        width: 192,
-        height: 192,
-      },
-    },
-  }
-
-  const webAppSchema: Record<string, unknown> = {
-    '@context': 'https://schema.org',
-    '@type': 'WebApplication',
-    name: seo.appName,
-    ...(seo.appAlternateName ? { alternateName: seo.appAlternateName } : {}),
-    url: seo.url,
-    image: iconUrl,
-    description: seo.description,
-    applicationCategory: 'FinanceApplication',
-    operatingSystem: 'All',
-    inLanguage: 'en-MY',
-    isAccessibleForFree: true,
-    offers: {
-      '@type': 'Offer',
-      price: '0',
-      priceCurrency: 'MYR',
-    },
-    creator: {
-      '@type': 'Organization',
-      name: 'Malaysia Inflation Calculator',
-      url: `${SITE_ORIGIN}/`,
-      logo: {
-        '@type': 'ImageObject',
-        url: iconUrl,
-        width: 192,
-        height: 192,
-      },
-    },
-  }
-
-  const faqSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: seo.faqs.map((faq) => ({
-      '@type': 'Question',
-      name: faq.question,
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: faq.answer,
-      },
-    })),
-  }
-
-  return `<script type="application/ld+json">${JSON.stringify(webSiteSchema)}</script>
-    <script type="application/ld+json">${JSON.stringify(webAppSchema)}</script>
-    <script type="application/ld+json">${JSON.stringify(faqSchema)}</script>`
-}
+const buildJsonLdHtml = (seo: RouteSeoConfig): string =>
+  buildSeoSchemas(seo, 'en')
+    .map(
+      (schema) =>
+        `<script type="application/ld+json" data-seo-jsonld>${JSON.stringify(schema)}</script>`
+    )
+    .join('\n    ')
 
 const buildPrerenderedBodyHtml = (seo: RouteSeoConfig): string => {
   const containerClass = seo.key === 'advanced' ? 'max-w-screen-md' : 'max-w-screen-sm'
@@ -316,6 +258,7 @@ function staticSeoRoutesPlugin(): Plugin {
           /<meta name="viewport"[^>]*>/,
           (match) => `${match}\n    <meta name="robots" content="noindex" />`
         )
+        .replace(/\s*<link rel="canonical" href="[^"]*"\s*\/?>/, '')
         .replace(/<!--SEO_JSONLD_START-->[\s\S]*?<!--SEO_JSONLD_END-->/, '')
         .replace(/<!--SEO_APP_START-->[\s\S]*?<!--SEO_APP_END-->/, '')
       fs.writeFileSync(path.resolve(outDir, '404.html'), notFoundHtml, 'utf-8')

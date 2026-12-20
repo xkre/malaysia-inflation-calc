@@ -23,7 +23,7 @@
         v-model="searchQuery"
         type="text"
         autocomplete="off"
-        placeholder="Add category — search English, BM, or code (e.g. Petrol, Rent, Beras, 01)..."
+        :placeholder="tAdvanced('adder.placeholder')"
         @focus="isDropdownOpen = true"
         @input="isDropdownOpen = true"
         @keydown.escape="closeDropdown"
@@ -32,7 +32,7 @@
       <button
         v-if="searchQuery || isDropdownOpen"
         type="button"
-        aria-label="Clear search"
+        :aria-label="tAdvanced('adder.clearAria')"
         @click="clearSearch"
         class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300"
       >
@@ -79,7 +79,7 @@
         v-if="results.length === 0"
         class="px-4 py-3 text-sm text-gray-500 dark:text-gray-400"
       >
-        No matching MCOICOP categories found.
+        {{ tAdvanced('adder.noResults') }}
       </div>
       <ul v-else class="max-h-72 overflow-y-auto divide-y divide-gray-100 dark:divide-gray-700">
         <li v-for="cat in results" :key="cat.code">
@@ -107,7 +107,7 @@
                   </template>
                 </span>
                 <span class="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
-                  <template v-for="(part, idx) in getHighlightParts(cat.descEn)" :key="idx">
+                  <template v-for="(part, idx) in getHighlightParts(catText(cat).primary)" :key="idx">
                     <mark
                       v-if="part.match"
                       class="bg-yellow-200 text-gray-900 dark:bg-yellow-500/30 dark:text-yellow-200 rounded-[2px]"
@@ -122,28 +122,28 @@
                   v-if="cat.minYear > 2010"
                   class="text-[11px] font-medium px-1.5 py-0.5 rounded bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/70"
                 >
-                  From {{ cat.minYear }}
+                  {{ tAdvanced('basket.fromYear', { year: cat.minYear }) }}
                 </span>
                 <span
                   v-if="existingSet.has(cat.code)"
                   class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-300"
                 >
-                  In basket
+                  {{ tAdvanced('adder.inBasket') }}
                 </span>
                 <span
                   v-else
                   class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300"
                 >
-                  + Add
+                  {{ tAdvanced('adder.addBtn') }}
                 </span>
               </div>
             </div>
 
             <p
-              v-if="hasDistinctBm(cat)"
+              v-if="catText(cat).hasDistinctSecondary"
               class="text-xs text-gray-500 dark:text-gray-400 mt-0.5 truncate"
             >
-              <template v-for="(part, idx) in getHighlightParts(cat.descBm)" :key="idx">
+              <template v-for="(part, idx) in getHighlightParts(catText(cat).secondary)" :key="idx">
                 <mark
                   v-if="part.match"
                   class="bg-yellow-200 text-gray-900 dark:bg-yellow-500/30 dark:text-yellow-200 rounded-[2px]"
@@ -152,7 +152,7 @@
               </template>
             </p>
             <p class="text-[11px] text-gray-400 dark:text-gray-500 mt-0.5 truncate">
-              {{ getCategoryParentPath(cat) }}
+              {{ getCategoryParentPath(cat, locale) }}
             </p>
           </button>
         </li>
@@ -163,10 +163,10 @@
         <span>
           {{
             searchQuery.trim()
-              ? `Showing ${results.length} matches`
+              ? tAdvanced('adder.showingMatches', { n: results.length })
               : searchLevel === 'all'
-                ? 'Showing 13 main Divisions — type to search all 342 categories'
-                : `Showing ${results.length} categories`
+                ? tAdvanced('adder.showingDivisions')
+                : tAdvanced('adder.showingCategories', { n: results.length })
           }}
         </span>
         <button
@@ -174,7 +174,7 @@
           @click="closeDropdown"
           class="text-blue-600 dark:text-blue-400 hover:underline font-medium"
         >
-          Done
+          {{ tCommon('common.done') }}
         </button>
       </div>
     </div>
@@ -183,6 +183,10 @@
 
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { pickCategoryText } from '@/i18n'
+import { tCommon } from '@/i18n/common'
+import { tAdvanced } from '@/i18n/advanced'
+import { locale } from '@/state/localeState'
 import {
   ADVANCED_CATEGORY_COUNTS,
   ADVANCED_LEVEL_SHORT,
@@ -207,21 +211,20 @@ const containerRef = ref<HTMLElement | null>(null)
 
 const existingSet = computed(() => new Set(props.existingCodes))
 
-const levelFilterPills: Array<{ value: AdvancedCategoryLevel | 'all'; label: string }> = [
-  { value: 'all', label: `All (${ADVANCED_CATEGORY_COUNTS.all})` },
-  { value: 2, label: `2D Divisions (${ADVANCED_CATEGORY_COUNTS[2]})` },
-  { value: 3, label: `3D Groups (${ADVANCED_CATEGORY_COUNTS[3]})` },
-  { value: 4, label: `4D Classes (${ADVANCED_CATEGORY_COUNTS[4]})` },
-  { value: 5, label: `5D Subclasses (${ADVANCED_CATEGORY_COUNTS[5]})` },
-]
+const levelFilterPills = computed<Array<{ value: AdvancedCategoryLevel | 'all'; label: string }>>(() => [
+  { value: 'all', label: tAdvanced('adder.pillAll', { n: ADVANCED_CATEGORY_COUNTS.all }) },
+  { value: 2, label: tAdvanced('adder.pill2', { n: ADVANCED_CATEGORY_COUNTS[2] }) },
+  { value: 3, label: tAdvanced('adder.pill3', { n: ADVANCED_CATEGORY_COUNTS[3] }) },
+  { value: 4, label: tAdvanced('adder.pill4', { n: ADVANCED_CATEGORY_COUNTS[4] }) },
+  { value: 5, label: tAdvanced('adder.pill5', { n: ADVANCED_CATEGORY_COUNTS[5] }) },
+])
+
+const catText = (cat: AdvancedCategory) => pickCategoryText(cat, locale.value)
 
 const results = computed(() => {
   const limit = searchQuery.value.trim() ? 50 : 120
-  return searchAdvancedCategories(searchQuery.value, searchLevel.value, limit)
+  return searchAdvancedCategories(searchQuery.value, searchLevel.value, limit, locale.value)
 })
-
-const hasDistinctBm = (cat: AdvancedCategory): boolean =>
-  cat.descBm.trim().toLowerCase() !== cat.descEn.trim().toLowerCase()
 
 const highlightRegex = computed<RegExp | null>(() => {
   const raw = searchQuery.value.trim()
