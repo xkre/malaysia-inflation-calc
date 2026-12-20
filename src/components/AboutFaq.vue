@@ -15,19 +15,19 @@
     <!-- Simple route: RM100 Quick Reference Benchmark Table -->
     <div v-if="seo.key === 'simple'">
       <h3 class="text-base font-semibold text-gray-900 dark:text-white mb-2">
-        Quick Reference: Equivalent Value of RM100 in {{ latestYear }}
+        {{ tCommon('faq.benchmarkHeading', { year: latestYear }) }}
       </h3>
       <p class="text-xs text-gray-500 dark:text-gray-400 mb-3">
-        Shows how much RM100 from a past year is equivalent to in {{ latestYear }}, based on official DOSM National Overall CPI (base 2010 = 100). Click any row to load it in the calculator.
+        {{ tCommon('faq.benchmarkIntro', { year: latestYear }) }}
       </p>
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-xs sm:text-sm">
           <thead>
             <tr class="border-b border-gray-200 dark:border-gray-700 text-gray-500 dark:text-gray-400">
-              <th class="py-2 pr-3 font-medium">From Year</th>
-              <th class="py-2 pr-3 font-medium">Equivalent in {{ latestYear }}</th>
-              <th class="py-2 pr-3 font-medium">Cumulative</th>
-              <th class="py-2 text-right font-medium">Action</th>
+              <th class="py-2 pr-3 font-medium">{{ tCommon('faq.colFromYear') }}</th>
+              <th class="py-2 pr-3 font-medium">{{ tCommon('faq.colEquivalent', { year: latestYear }) }}</th>
+              <th class="py-2 pr-3 font-medium">{{ tCommon('faq.colCumulative') }}</th>
+              <th class="py-2 text-right font-medium">{{ tCommon('faq.colAction') }}</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-gray-100 dark:divide-gray-800">
@@ -41,7 +41,7 @@
                   @click.prevent="applyBenchmark(row.year)"
                   class="text-blue-600 dark:text-blue-400 hover:underline font-medium"
                 >
-                  Calculate
+                  {{ tCommon('faq.calculate') }}
                 </a>
               </td>
             </tr>
@@ -69,7 +69,7 @@
     <!-- Visible Route-Specific FAQs (1:1 parity with FAQPage JSON-LD) -->
     <div class="space-y-4 border-t border-gray-200 dark:border-gray-700 pt-5">
       <h3 class="text-base font-semibold text-gray-900 dark:text-white">
-        Frequently Asked Questions
+        {{ tCommon('faq.heading') }}
       </h3>
       <div v-for="faq in seo.faqs" :key="faq.question">
         <h4 class="font-semibold text-gray-900 dark:text-white">
@@ -83,30 +83,30 @@
 
     <!-- Internal cross-links across calculator modes -->
     <nav
-      aria-label="Explore other calculator modes"
+      :aria-label="tCommon('faq.crossLinksAria')"
       class="border-t border-gray-200 dark:border-gray-700 pt-4 text-xs text-gray-600 dark:text-gray-400 flex flex-wrap items-center gap-x-4 gap-y-1.5"
     >
-      <span class="font-medium text-gray-700 dark:text-gray-300">Explore other tools:</span>
+      <span class="font-medium text-gray-700 dark:text-gray-300">{{ tCommon('faq.exploreOther') }}</span>
       <router-link
         v-if="seo.key !== 'simple'"
         :to="{ name: 'simple' }"
         class="text-blue-600 dark:text-blue-400 hover:underline font-medium"
       >
-        Simple CPI &amp; State Calculator (1960–2026)
+        {{ tCommon('faq.linkSimple') }}
       </router-link>
       <router-link
         v-if="seo.key !== 'detailed'"
         :to="{ name: 'detailed' }"
         class="text-blue-600 dark:text-blue-400 hover:underline font-medium"
       >
-        Detailed 329-Category MCOICOP Calculator
+        {{ tCommon('faq.linkDetailed') }}
       </router-link>
       <router-link
         v-if="seo.key !== 'advanced'"
         :to="{ name: 'advanced' }"
         class="text-blue-600 dark:text-blue-400 hover:underline font-medium"
       >
-        Advanced Custom CPI Basket &amp; PriceCatcher Cart
+        {{ tCommon('faq.linkAdvanced') }}
       </router-link>
     </nav>
   </section>
@@ -117,6 +117,8 @@ import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { cpiMalaysia } from '@/assets/data'
 import { calculatorState } from '@/state/calculatorState'
+import { locale } from '@/state/localeState'
+import { tCommon } from '@/i18n/common'
 import { InflationType } from '@/types/InflatitonTypeEnum'
 import { MalaysiaPart } from '@/types/malaysiaPartEnum'
 import { getRouteSeoConfig } from '@/seo/routeSeoContent'
@@ -125,7 +127,7 @@ const route = useRoute()
 const router = useRouter()
 const { year1, year2, value1, inflationType, part } = calculatorState
 
-const seo = computed(() => getRouteSeoConfig(route.name))
+const seo = computed(() => getRouteSeoConfig(route.name, locale.value))
 
 const availableYears = Object.keys(cpiMalaysia)
   .map(Number)

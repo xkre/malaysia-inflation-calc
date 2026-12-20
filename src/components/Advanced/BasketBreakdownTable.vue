@@ -8,24 +8,24 @@
     >
       <div>
         <h3 class="text-xs font-semibold uppercase tracking-wider text-gray-600 dark:text-gray-300">
-          Category Breakdown &amp; Inflation Drivers
+          {{ tAdvanced('table.heading') }}
         </h3>
         <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-          How each category contributed to your basket change from {{ period1Label }} to {{ period2Label }}
+          {{ tAdvanced('table.subtitle', { p1: period1Label, p2: period2Label }) }}
         </p>
       </div>
       <div class="flex items-center gap-1 text-xs">
-        <span class="text-gray-500 dark:text-gray-400">Sort:</span>
+        <span class="text-gray-500 dark:text-gray-400">{{ tAdvanced('table.sortLabel') }}</span>
         <select
           v-model="sortBy"
-          aria-label="Sort breakdown table"
+          :aria-label="tAdvanced('table.sortAria')"
           class="rounded border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 py-1 pl-2 pr-7 text-xs focus:border-blue-500 focus:outline-none focus:ring-blue-500"
         >
-          <option value="contribution">Highest driver (pp)</option>
-          <option value="changePct">Highest % change</option>
-          <option value="share">Largest weight</option>
-          <option value="value2">Largest end RM</option>
-          <option value="order">Basket order</option>
+          <option value="contribution">{{ tAdvanced('table.sortContribution') }}</option>
+          <option value="changePct">{{ tAdvanced('table.sortChangePct') }}</option>
+          <option value="share">{{ tAdvanced('table.sortShare') }}</option>
+          <option value="value2">{{ tAdvanced('table.sortValue2') }}</option>
+          <option value="order">{{ tAdvanced('table.sortOrder') }}</option>
         </select>
       </div>
     </div>
@@ -34,12 +34,12 @@
       <table class="w-full text-left border-collapse text-xs sm:text-sm">
         <thead>
           <tr class="border-b border-gray-200 dark:border-gray-700 text-[11px] uppercase tracking-wider text-gray-500 dark:text-gray-400 bg-gray-50/40 dark:bg-gray-900/30">
-            <th class="py-2.5 pl-4 pr-3 font-semibold">Category</th>
-            <th class="py-2.5 px-2 text-right font-semibold">Share</th>
+            <th class="py-2.5 pl-4 pr-3 font-semibold">{{ tAdvanced('table.colCategory') }}</th>
+            <th class="py-2.5 px-2 text-right font-semibold">{{ tAdvanced('table.colShare') }}</th>
             <th class="py-2.5 px-2 text-right font-semibold whitespace-nowrap">{{ period1Label }}</th>
             <th class="py-2.5 px-2 text-right font-semibold whitespace-nowrap">{{ period2Label }}</th>
-            <th class="py-2.5 px-2 text-right font-semibold">Change</th>
-            <th class="py-2.5 pl-2 pr-4 text-right font-semibold whitespace-nowrap">Driver</th>
+            <th class="py-2.5 px-2 text-right font-semibold">{{ tAdvanced('table.colChange') }}</th>
+            <th class="py-2.5 pl-2 pr-4 text-right font-semibold whitespace-nowrap">{{ tAdvanced('table.colDriver') }}</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-gray-100 dark:divide-gray-700/70">
@@ -60,11 +60,11 @@
                       {{ row.category.code }}
                     </span>
                     <span class="font-medium text-gray-900 dark:text-gray-100 truncate">
-                      {{ row.category.descEn }}
+                      {{ pickCategoryText(row.category, locale).primary }}
                     </span>
                   </div>
                   <div class="text-[11px] text-gray-400 dark:text-gray-500 tabular-nums">
-                    CPI {{ row.cpi1.toFixed(1) }} → {{ row.cpi2.toFixed(1) }}
+                    {{ tAdvanced('table.rowCpi', { cpi1: row.cpi1.toFixed(1), cpi2: row.cpi2.toFixed(1) }) }}
                   </div>
                 </div>
               </div>
@@ -102,7 +102,7 @@
                     : 'text-emerald-700 dark:text-emerald-400'
                 "
               >
-                {{ formatSignedPp(row.contributionPp) }}
+                {{ formatSignedPp(row.contributionPp, 1, locale) }}
               </div>
               <div class="mt-1 ml-auto w-14 h-1.5 rounded-full bg-gray-200 dark:bg-gray-700 overflow-hidden">
                 <div
@@ -116,7 +116,7 @@
         </tbody>
         <tfoot>
           <tr class="border-t-2 border-gray-200 dark:border-gray-700 bg-gray-50/80 dark:bg-gray-900/60 font-semibold text-gray-900 dark:text-white">
-            <td class="py-2.5 pl-4 pr-3">Total Custom Basket</td>
+            <td class="py-2.5 pl-4 pr-3">{{ tAdvanced('table.totalRow') }}</td>
             <td class="py-2.5 px-2 text-right tabular-nums">100.0%</td>
             <td class="py-2.5 px-2 text-right tabular-nums whitespace-nowrap">
               RM {{ formatRm(totalValue1) }}
@@ -138,7 +138,7 @@
               </div>
             </td>
             <td class="py-2.5 pl-2 pr-4 text-right tabular-nums whitespace-nowrap">
-              {{ formatSignedPp(totalChangePct) }}
+              {{ formatSignedPp(totalChangePct, 1, locale) }}
             </td>
           </tr>
         </tfoot>
@@ -149,6 +149,9 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { formatSignedPp, pickCategoryText } from '@/i18n'
+import { tAdvanced } from '@/i18n/advanced'
+import { locale } from '@/state/localeState'
 import type { BasketBreakdownRow } from '@/types/advancedCpi'
 
 const props = defineProps<{
@@ -200,10 +203,5 @@ const formatSignedRm = (val: number): string => {
 const formatSignedPct = (val: number): string => {
   const sign = val > 0 ? '+' : ''
   return `${sign}${val.toFixed(2)}%`
-}
-
-const formatSignedPp = (val: number): string => {
-  const sign = val > 0 ? '+' : ''
-  return `${sign}${val.toFixed(1)} pp`
 }
 </script>

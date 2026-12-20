@@ -1,6 +1,8 @@
 import { reactive } from 'vue'
+import { formatTickMonth } from '@/i18n'
+import { tAdvanced } from '@/i18n/advanced'
+import { locale, type Locale } from '@/state/localeState'
 import {
-  MONTH_NAMES,
   calculateCAGR,
   formatMonthLabel,
   parseYearMonth,
@@ -87,16 +89,22 @@ export const priceCatcherLookupState = reactive<{
   loaded: boolean
   loading: boolean
   error: string | null
+  errorCode: 'lookup-load' | 'lookup-generic' | 'gzip-unsupported' | null
   shardVersion: number
   loadingShardSlug: string | null
   shardError: string | null
+  shardErrorCode: 'shard-load' | 'shard-generic' | 'gzip-unsupported' | null
+  shardErrorSlug: string | null
 }>({
   loaded: false,
   loading: false,
   error: null,
+  errorCode: null,
   shardVersion: 0,
   loadingShardSlug: null,
   shardError: null,
+  shardErrorCode: null,
+  shardErrorSlug: null,
 })
 
 let pendingLookupPromise: Promise<void> | null = null
@@ -107,6 +115,7 @@ export const loadPriceCatcherLookups = async (): Promise<void> => {
 
   priceCatcherLookupState.loading = true
   priceCatcherLookupState.error = null
+  priceCatcherLookupState.errorCode = null
 
   pendingLookupPromise = Promise.all([
     fetch(`${DATA_BASE}/meta.json`),
@@ -116,7 +125,7 @@ export const loadPriceCatcherLookups = async (): Promise<void> => {
   ])
     .then(async ([metaRes, itemRes, premiseRes, regionRes]) => {
       if (!metaRes.ok || !itemRes.ok || !premiseRes.ok) {
-        throw new Error('PriceCatcher dataset files could not be loaded.')
+        throw Object.assign(new Error('lookup-load'), { pcCode: 'lookup-load' as const })
       }
       const [meta, items, premises] = (await Promise.all([
         metaRes.json(),
@@ -222,8 +231,18 @@ export const loadPriceCatcherLookups = async (): Promise<void> => {
     })
     .catch((err) => {
       priceCatcherLookupState.loading = false
-      priceCatcherLookupState.error =
-        err instanceof Error ? err.message : 'Failed to load PriceCatcher lookups'
+      const code = (err as { pcCode?: string })?.pcCode
+      if (code === 'gzip-unsupported') {
+        priceCatcherLookupState.errorCode = 'gzip-unsupported'
+        priceCatcherLookupState.error = tAdvanced('pc.errGzipUnsupported')
+      } else if (code === 'lookup-load') {
+        priceCatcherLookupState.errorCode = 'lookup-load'
+        priceCatcherLookupState.error = tAdvanced('pc.errLookupLoad')
+      } else {
+        priceCatcherLookupState.errorCode = 'lookup-generic'
+        priceCatcherLookupState.error =
+          err instanceof Error ? err.message : tAdvanced('pc.errLookupGeneric')
+      }
       pendingLookupPromise = null
       throw err
     })
@@ -243,7 +262,7 @@ const decodeMaybeGzippedJson = async <T>(response: Response): Promise<T> => {
   const isGzip = bytes.length >= 2 && bytes[0] === 0x1f && bytes[1] === 0x8b
   if (isGzip) {
     if (typeof DecompressionStream === 'undefined') {
-      throw new Error('This browser does not support native gzip decompression (DecompressionStream).')
+      throw Object.assign(new Error('gzip-unsupported'), { pcCode: 'gzip-unsupported' as const })
     }
     const ds = new DecompressionStream('gzip')
     const stream = new Blob([bytes]).stream().pipeThrough(ds)
@@ -297,11 +316,13 @@ export const loadDistrictShard = async (slug: string): Promise<DistrictShard> =>
 
   priceCatcherLookupState.loadingShardSlug = slug
   priceCatcherLookupState.shardError = null
+  priceCatcherLookupState.shardErrorCode = null
+  priceCatcherLookupState.shardErrorSlug = null
 
   const promise = fetch(`${DATA_BASE}/districts/${encodeURIComponent(slug)}.json.gz`)
     .then(async (res) => {
       if (!res.ok) {
-        throw new Error(`District price shard (${slug}) could not be loaded.`)
+        throw Object.assign(new Error('shard-load'), { pcCode: 'shard-load' as const })
       }
       const shard = await decodeMaybeGzippedJson<DistrictShard>(res)
       districtShardCache.set(slug, shard)
@@ -316,8 +337,19 @@ export const loadDistrictShard = async (slug: string): Promise<DistrictShard> =>
       if (priceCatcherLookupState.loadingShardSlug === slug) {
         priceCatcherLookupState.loadingShardSlug = null
       }
-      priceCatcherLookupState.shardError =
-        err instanceof Error ? err.message : 'Failed to load district prices'
+      const code = (err as { pcCode?: string })?.pcCode
+      if (code === 'gzip-unsupported') {
+        priceCatcherLookupState.shardErrorCode = 'gzip-unsupported'
+        priceCatcherLookupState.shardError = tAdvanced('pc.errGzipUnsupported')
+      } else if (code === 'shard-load') {
+        priceCatcherLookupState.shardErrorCode = 'shard-load'
+        priceCatcherLookupState.shardErrorSlug = slug
+        priceCatcherLookupState.shardError = tAdvanced('pc.errShardLoad', { slug })
+      } else {
+        priceCatcherLookupState.shardErrorCode = 'shard-generic'
+        priceCatcherLookupState.shardError =
+          err instanceof Error ? err.message : tAdvanced('pc.errShardGeneric')
+      }
       pendingShardPromises.delete(slug)
       throw err
     })
@@ -522,10 +554,10 @@ const lookupRegionalMedianCents = (
   stateSlug: string,
   itemCode: number,
   monthIdx: number
-): { cents: number; regionLabel: 'West MY' | 'East MY'; lastObservedYm?: string } | null => {
+): { cents: number; regionLabel: 'west' | 'east'; lastObservedYm?: string } | null => {
   if (!regionalMedianShard) return null
   const regionKey = getRegionKeyForStateSlug(stateSlug)
-  const regionLabel: 'West MY' | 'East MY' = regionKey === 'east' ? 'East MY' : 'West MY'
+  const regionLabel: 'west' | 'east' = regionKey === 'east' ? 'east' : 'west'
   const tuple = regionalMedianShard[regionKey]?.[String(itemCode)]
   if (!tuple) return null
 
@@ -741,6 +773,48 @@ export const PRICE_CATCHER_PRESETS: PriceCatcherCartPreset[] = [
       'Basic student meals: nasi lemak/goreng, roti canai or fried noodles, egg/chicken side & basic teh/air kosong.',
   },
 ]
+
+export const getPriceCatcherPresets = (
+  loc: Locale = locale.value
+): PriceCatcherCartPreset[] =>
+  PRICE_CATCHER_PRESETS.map((preset) => {
+    const keyMap: Record<
+      PriceCatcherCartPresetId,
+      {
+        label: Parameters<typeof tAdvanced>[0]
+        desc: Parameters<typeof tAdvanced>[0]
+        eateryDesc: Parameters<typeof tAdvanced>[0]
+      }
+    > = {
+      'household-low': {
+        label: 'pc.preset.householdLow.label',
+        desc: 'pc.preset.householdLow.desc',
+        eateryDesc: 'pc.preset.householdLow.eateryDesc',
+      },
+      'household-high': {
+        label: 'pc.preset.householdHigh.label',
+        desc: 'pc.preset.householdHigh.desc',
+        eateryDesc: 'pc.preset.householdHigh.eateryDesc',
+      },
+      'single-renter': {
+        label: 'pc.preset.singleRenter.label',
+        desc: 'pc.preset.singleRenter.desc',
+        eateryDesc: 'pc.preset.singleRenter.eateryDesc',
+      },
+      'university-student': {
+        label: 'pc.preset.universityStudent.label',
+        desc: 'pc.preset.universityStudent.desc',
+        eateryDesc: 'pc.preset.universityStudent.eateryDesc',
+      },
+    }
+    const keys = keyMap[preset.id]
+    return {
+      ...preset,
+      label: tAdvanced(keys.label, undefined, loc),
+      description: tAdvanced(keys.desc, undefined, loc),
+      eateryDescription: tAdvanced(keys.eateryDesc, undefined, loc),
+    }
+  })
 
 interface PresetSlotRule {
   categories: string[]
@@ -1454,7 +1528,9 @@ export const calculatePriceCatcherCart = (params: {
   ym2: string
   allowFallback: boolean
   shard: DistrictShard | undefined
+  locale?: Locale
 }): CartCalculationResult => {
+  const loc = params.locale ?? locale.value
   const empty: CartCalculationResult = {
     ready: false,
     matchedCount: 0,
@@ -1652,8 +1728,8 @@ export const calculatePriceCatcherCart = (params: {
     const { year, month } = parseYearMonth(ym)
     series.push({
       ym,
-      label: formatMonthLabel(year, month),
-      tickLabel: `${MONTH_NAMES[month - 1]} '${String(year).slice(-2)}`,
+      label: formatMonthLabel(year, month, loc),
+      tickLabel: formatTickMonth(year, month, loc),
       totalRm: ptTotal,
       matchedCount: ptMatched,
       totalCount: chartLines.length,

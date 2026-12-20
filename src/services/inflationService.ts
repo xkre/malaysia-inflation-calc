@@ -1,4 +1,6 @@
 import { reactive } from 'vue'
+import { formatPeriodShort, MONTH_NAMES_BY_LOCALE } from '@/i18n'
+import { locale, type Locale } from '@/state/localeState'
 import {
   cpiCore,
   cpiLowIncome,
@@ -18,11 +20,9 @@ import { InflationType } from "@/types/InflatitonTypeEnum"
 import { MalaysiaPart } from "@/types/malaysiaPartEnum"
 
 export type SimpleGranularity = 'y' | 'm'
+export type SimpleCalcErrorCode = 'no-data' | 'invalid-part' | 'error'
 
-export const SIMPLE_MONTH_NAMES = [
-  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-] as const
+export const SIMPLE_MONTH_NAMES = MONTH_NAMES_BY_LOCALE.en
 
 export interface SimpleMonthlyMeta {
   minMonth: string
@@ -67,8 +67,8 @@ export const getYearlyInflation = (year1: number, year2: number): YearlyInflatio
   const smaller = year1 < year2 ? year1 : year2
   const larger = year1 > year2 ? year1 : year2
 
-  if (smaller < beginYear) throw 'No Data'
-  if (larger > endYear) throw 'No Data'
+  if (smaller < beginYear) throw 'no-data'
+  if (larger > endYear) throw 'no-data'
 
   const yearlyInflation = Object.keys(inflation)
     .map(x => Number(x))
@@ -87,7 +87,7 @@ export const getCumulativeInflation = (year1: number, year2: number): number => 
   const yearlyInflation = getYearlyInflation(year1, year2)
 
   if (yearlyInflation.length === 0) {
-    throw 'No data'
+    throw 'no-data'
   }
 
   console.debug({ inflation })
@@ -136,7 +136,7 @@ const getCPIData = (part: MalaysiaPart): CPIDataset => {
   } else if (cpiStates[part]) {
     cpiData = cpiStates[part]!
   } else {
-    throw 'Error: Malaysia Part selection'
+    throw 'invalid-part'
   }
 
   return cpiData
@@ -189,14 +189,14 @@ export const getCPI = (year1: number, year2: number, type: InflationType, part: 
 }
 
 export const getCPIRate = (year1: number, year2: number, type: InflationType, part: MalaysiaPart): number => {
-  if (type === InflationType.General) throw 'Error'
+  if (type === InflationType.General) throw 'error'
 
   const cpiData = getCPI(year1, year2, type, part)
 
   const year1Cpi = cpiData.year1
   const year2Cpi = cpiData.year2
 
-  if (year1Cpi === undefined || year2Cpi === undefined) throw 'No Data'
+  if (year1Cpi === undefined || year2Cpi === undefined) throw 'no-data'
 
   const relativePrice = year2Cpi / year1Cpi
 
@@ -365,9 +365,12 @@ export const formatSimpleYearMonth = (year: number, month: number): string => {
   return `${year}-${m}`
 }
 
-export const formatSimplePeriodShort = (year: number, month: number): string => {
-  const name = SIMPLE_MONTH_NAMES[month - 1] ?? ''
-  return `${name} ${year}`
+export const formatSimplePeriodShort = (
+  year: number,
+  month: number,
+  loc: Locale = locale.value
+): string => {
+  return formatPeriodShort(year, month, loc)
 }
 
 export const getSimpleMonthlyLoadState = () => simpleMonthlyLoadState
@@ -526,7 +529,8 @@ export const getMonthlyCPISeries = (
   month2: number,
   value1: number,
   type: InflationType,
-  part: MalaysiaPart
+  part: MalaysiaPart,
+  loc: Locale = locale.value
 ): ChartPoint[] => {
   if (!cachedSimpleMonthly || !cachedSimpleDateIndex || !supportsMonthlyMode(type, part)) {
     return []
@@ -570,8 +574,8 @@ export const getMonthlyCPISeries = (
 
     points.push({
       key: ym,
-      label: formatSimplePeriodShort(yr, mo),
-      tickLabel: formatSimplePeriodShort(yr, mo),
+      label: formatSimplePeriodShort(yr, mo, loc),
+      tickLabel: formatSimplePeriodShort(yr, mo, loc),
       value: baseVal * (cpiVal / endpoints.cpi1),
       metric: cpiVal,
       yoyPct,

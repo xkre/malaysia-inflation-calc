@@ -3,17 +3,17 @@
     <!-- KPI Summary Grid -->
     <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
       <div class="rounded-md border border-gray-200 dark:border-gray-700 bg-gray-50/70 dark:bg-gray-900/50 p-3">
-        <p class="text-xs font-medium text-gray-500 dark:text-gray-400">Period</p>
+        <p class="text-xs font-medium text-gray-500 dark:text-gray-400">{{ tSimple('inflInfo.period') }}</p>
         <p class="mt-1 text-base font-semibold text-gray-900 dark:text-gray-100 tabular-nums">
           {{ firstYear }} – {{ lastYear }}
         </p>
         <p class="text-xs text-gray-500 dark:text-gray-400">
-          {{ spanYears }} {{ spanYears === 1 ? 'year' : 'years' }}
+          {{ spanYears === 1 ? tSimple('inflInfo.yearSingular', { n: spanYears }) : tSimple('inflInfo.yearPlural', { n: spanYears }) }}
         </p>
       </div>
 
       <div class="rounded-md border border-gray-200 dark:border-gray-700 bg-gray-50/70 dark:bg-gray-900/50 p-3">
-        <p class="text-xs font-medium text-gray-500 dark:text-gray-400">Cumulative Change</p>
+        <p class="text-xs font-medium text-gray-500 dark:text-gray-400">{{ tSimple('inflInfo.cumulativeChange') }}</p>
         <p
           class="mt-1 text-base font-semibold tabular-nums"
           :class="changePct >= 0 ? 'text-blue-600 dark:text-blue-400' : 'text-emerald-700 dark:text-emerald-400'"
@@ -23,9 +23,9 @@
       </div>
 
       <div class="col-span-2 sm:col-span-1 rounded-md border border-gray-200 dark:border-gray-700 bg-gray-50/70 dark:bg-gray-900/50 p-3">
-        <p class="text-xs font-medium text-gray-500 dark:text-gray-400">Avg. Annual Rate</p>
+        <p class="text-xs font-medium text-gray-500 dark:text-gray-400">{{ tSimple('inflInfo.avgAnnualRate') }}</p>
         <p class="mt-1 text-base font-semibold text-gray-900 dark:text-gray-100 tabular-nums">
-          {{ cagr !== null ? `${formatSignedPct(cagr)} / yr` : '—' }}
+          {{ cagr !== null ? `${formatSignedPct(cagr)} ${tCommon('common.perYear')}` : '—' }}
         </p>
       </div>
     </div>
@@ -35,7 +35,7 @@
       :points="series"
       :year1="year1"
       :year2="year2"
-      metric-label="Inflation"
+      :metric-label="tSimple('inflInfo.inflation')"
       metric-format="pct"
     ></inflation-line-chart>
 
@@ -44,9 +44,9 @@
       <table class="w-full text-left border-collapse">
         <thead class="sticky top-0 bg-gray-50 dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
           <tr>
-            <th class="py-2 px-3">Year</th>
-            <th class="py-2 px-3 text-right">Inflation</th>
-            <th class="py-2 px-3 text-right">Equivalent Value</th>
+            <th class="py-2 px-3">{{ tSimple('inflInfo.colYear') }}</th>
+            <th class="py-2 px-3 text-right">{{ tSimple('inflInfo.colInflation') }}</th>
+            <th class="py-2 px-3 text-right">{{ tSimple('inflInfo.colEquivalent') }}</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-gray-100 dark:divide-gray-700/70 text-sm">
@@ -77,7 +77,7 @@
   </div>
 
   <div v-else class="py-4 text-center text-sm text-gray-500 dark:text-gray-400">
-    No data available for the selected year range.
+    {{ tSimple('inflInfo.empty') }}
   </div>
 </template>
 
@@ -85,6 +85,8 @@
 import { computed } from 'vue'
 import InflationLineChart from './InflationLineChart.vue'
 import { getGeneralInflationSeries } from '@/services/inflationService'
+import { tCommon } from '@/i18n/common'
+import { tSimple } from '@/i18n/simple'
 import { calculatorState } from '@/state/calculatorState'
 
 const { year1, year2, value1 } = calculatorState

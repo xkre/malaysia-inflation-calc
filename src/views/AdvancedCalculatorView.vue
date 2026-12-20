@@ -4,7 +4,7 @@
     <div
       class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-gray-200 dark:border-gray-700"
     >
-      <div class="inline-flex rounded-md bg-gray-100 dark:bg-gray-800 p-0.5" role="tablist" aria-label="Advanced calculator modes">
+      <div class="inline-flex rounded-md bg-gray-100 dark:bg-gray-800 p-0.5" role="tablist" :aria-label="tAdvanced('adv.modesAria')">
         <button
           type="button"
           role="tab"
@@ -17,7 +17,7 @@
               : 'text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100'
           "
         >
-          Custom CPI Basket
+          {{ tAdvanced('adv.tabCpiBasket') }}
         </button>
         <button
           type="button"
@@ -31,15 +31,15 @@
               : 'text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100'
           "
         >
-          PriceCatcher Cart
+          {{ tAdvanced('adv.tabPriceCatcher') }}
         </button>
       </div>
 
       <span class="text-xs text-gray-500 dark:text-gray-400">
         {{
           subMode === 'pricecatcher'
-            ? 'Real KPDN premise prices · Monthly (2022–2026)'
-            : 'Mix any 2D–5D categories · National Malaysia'
+            ? tAdvanced('adv.subPriceCatcher')
+            : tAdvanced('adv.subCpiBasket')
         }}
       </span>
     </div>
@@ -50,14 +50,14 @@
       class="rounded-md bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800/70 px-3.5 py-2 text-xs text-blue-800 dark:text-blue-200 flex items-center justify-between gap-2"
     >
       <span>
-        Viewing shared basket: <strong class="font-semibold">{{ sharedBasketTitle }}</strong>
+        {{ tAdvanced('adv.viewingSharedPrefix') }} <strong class="font-semibold">{{ sharedBasketTitle }}</strong>
       </span>
       <button
         type="button"
         @click="sharedBasketTitle = ''"
         class="text-blue-600 dark:text-blue-300 hover:underline"
       >
-        Dismiss
+        {{ tAdvanced('adv.dismiss') }}
       </button>
     </div>
 
@@ -74,6 +74,7 @@ import { defineAsyncComponent, onUnmounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import CustomBasketCalculator from '@/components/Advanced/CustomBasketCalculator.vue'
 import BasketSaveShareBar from '@/components/Advanced/BasketSaveShareBar.vue'
+import { tAdvanced } from '@/i18n/advanced'
 import {
   advancedBasketState,
   hydrateAdvancedStateFromQuery,

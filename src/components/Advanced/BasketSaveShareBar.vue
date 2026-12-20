@@ -22,7 +22,7 @@
             <polyline points="17 21 17 13 7 13 7 21"></polyline>
             <polyline points="7 3 7 8 15 8"></polyline>
           </svg>
-          <span>Save</span>
+          <span>{{ tAdvanced('bar.save') }}</span>
         </button>
 
         <!-- Saved Baskets Drawer Button -->
@@ -39,7 +39,7 @@
           <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
           </svg>
-          <span>Saved</span>
+          <span>{{ tAdvanced('bar.saved') }}</span>
           <span
             v-if="savedBaskets.length > 0"
             class="px-1.5 py-0.2 rounded-full text-[10px] font-semibold bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-200 tabular-nums"
@@ -67,7 +67,7 @@
             <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
             <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
           </svg>
-          <span>Share &amp; Export</span>
+          <span>{{ tAdvanced('bar.shareExport') }}</span>
         </button>
       </div>
 
@@ -90,7 +90,7 @@
             <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
             <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
           </svg>
-          <span>{{ copiedQuick ? 'Copied!' : 'Copy Link' }}</span>
+          <span>{{ copiedQuick ? tAdvanced('bar.copied') : tAdvanced('bar.copyLink') }}</span>
         </button>
       </div>
     </div>
@@ -116,14 +116,14 @@
     >
       <div class="flex items-center justify-between">
         <h3 class="text-sm font-semibold text-gray-900 dark:text-white">
-          Save Current {{ subMode === 'pricecatcher' ? 'PriceCatcher Cart' : 'CPI Basket' }}
+          {{ subMode === 'pricecatcher' ? tAdvanced('bar.saveTitlePc') : tAdvanced('bar.saveTitleCpi') }}
         </h3>
         <button
           type="button"
           @click="openPanel = null"
           class="text-xs text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
         >
-          Close
+          {{ tCommon('common.close') }}
         </button>
       </div>
 
@@ -132,7 +132,7 @@
           v-model="saveNameInput"
           type="text"
           maxlength="80"
-          placeholder="Name your basket (e.g. Monthly KL Family Budget)..."
+          :placeholder="tAdvanced('bar.namePlaceholder')"
           class="flex-1 rounded-md border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 py-1.5 px-3 text-sm focus:border-blue-500 focus:outline-none focus:ring-blue-500"
         />
         <div class="flex items-center gap-1.5">
@@ -140,7 +140,7 @@
             type="submit"
             class="px-3.5 py-1.5 rounded-md text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white transition-colors"
           >
-            Save New
+            {{ tAdvanced('bar.saveNew') }}
           </button>
           <button
             v-if="matchingLoadedBasket"
@@ -148,12 +148,12 @@
             @click="handleOverwriteLoaded"
             class="px-3 py-1.5 rounded-md text-xs font-medium border border-blue-300 bg-blue-50 text-blue-700 hover:bg-blue-100 dark:border-blue-700 dark:bg-blue-900/40 dark:text-blue-300 transition-colors"
           >
-            Update "{{ matchingLoadedBasket.name }}"
+            {{ tAdvanced('bar.updateNamed', { name: matchingLoadedBasket.name }) }}
           </button>
         </div>
       </form>
       <p class="text-[11px] text-gray-500 dark:text-gray-400">
-        Saved locally in this browser (works offline in PWA). Use Export JSON to back up across devices.
+        {{ tAdvanced('bar.saveOfflineNote') }}
       </p>
     </div>
 
@@ -165,10 +165,10 @@
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 class="text-sm font-semibold text-gray-900 dark:text-white">
-            Saved Baskets ({{ savedBaskets.length }})
+            {{ tAdvanced('bar.savedHeading', { n: savedBaskets.length }) }}
           </h3>
           <p class="text-xs text-gray-500 dark:text-gray-400">
-            Stored offline in this browser · Load, rename, share, or export as JSON
+            {{ tAdvanced('bar.savedSub') }}
           </p>
         </div>
 
@@ -178,7 +178,7 @@
             @click="triggerImportJson"
             class="px-2.5 py-1 rounded text-xs font-medium border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 hover:border-blue-400 transition-colors"
           >
-            Import JSON
+            {{ tAdvanced('bar.importJson') }}
           </button>
           <button
             v-if="savedBaskets.length > 0"
@@ -186,14 +186,14 @@
             @click="handleExportAllJson"
             class="px-2.5 py-1 rounded text-xs font-medium border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 hover:border-blue-400 transition-colors"
           >
-            Export All JSON
+            {{ tAdvanced('bar.exportAllJson') }}
           </button>
           <button
             type="button"
             @click="openPanel = null"
             class="px-2 py-1 text-xs text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
           >
-            Close
+            {{ tCommon('common.close') }}
           </button>
         </div>
       </div>
@@ -210,9 +210,9 @@
         v-if="savedBaskets.length === 0"
         class="rounded-md border border-dashed border-gray-300 dark:border-gray-700 py-6 px-4 text-center space-y-1.5"
       >
-        <p class="text-sm font-medium text-gray-700 dark:text-gray-300">No saved baskets yet</p>
+        <p class="text-sm font-medium text-gray-700 dark:text-gray-300">{{ tAdvanced('bar.noSavedTitle') }}</p>
         <p class="text-xs text-gray-500 dark:text-gray-400">
-          Click <strong>Save</strong> above to store your current CPI basket or PriceCatcher cart, or import a <code>.json</code> backup.
+          {{ tAdvanced('bar.noSavedDescBefore') }} <strong>{{ tAdvanced('bar.save') }}</strong> {{ tAdvanced('bar.noSavedDescMid') }} <code>.json</code>{{ tAdvanced('bar.noSavedDescAfter') === '.' ? '.' : ` ${tAdvanced('bar.noSavedDescAfter')}` }}
         </p>
       </div>
 
@@ -237,14 +237,14 @@
                 @click="commitRename(entry.id)"
                 class="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline"
               >
-                Save
+                {{ tAdvanced('bar.save') }}
               </button>
               <button
                 type="button"
                 @click="renamingId = null"
                 class="text-xs text-gray-500 hover:underline"
               >
-                Cancel
+                {{ tAdvanced('bar.cancel') }}
               </button>
             </div>
             <div v-else class="flex flex-wrap items-center gap-1.5">
@@ -256,7 +256,7 @@
                     : 'bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-900/40 dark:text-blue-300 dark:border-blue-700/70'
                 "
               >
-                {{ entry.kind === 'pricecatcher' ? 'PriceCatcher' : 'CPI Basket' }}
+                {{ entry.kind === 'pricecatcher' ? tAdvanced('bar.badgePc') : tAdvanced('bar.badgeCpi') }}
               </span>
               <span class="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
                 {{ entry.name }}
@@ -265,11 +265,11 @@
                 v-if="loadedBasketId === entry.id"
                 class="text-[10px] px-1.5 py-0.2 rounded-full bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300"
               >
-                Loaded
+                {{ tAdvanced('bar.loaded') }}
               </span>
             </div>
             <p class="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">
-              {{ describeSavedBasket(entry) }} · Updated {{ formatShortDate(entry.updatedAt) }}
+              {{ describeSavedBasket(entry) }}
             </p>
           </div>
 
@@ -279,39 +279,39 @@
               @click="handleLoadSaved(entry)"
               class="px-2.5 py-1 rounded text-xs font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 dark:bg-blue-900/40 dark:text-blue-300 dark:border-blue-700/70 transition-colors"
             >
-              Load
+              {{ tAdvanced('bar.load') }}
             </button>
             <button
               type="button"
               @click="copySavedLink(entry)"
-              title="Copy share link"
+              :title="tAdvanced('bar.linkTitle')"
               class="px-2 py-1 rounded text-xs text-gray-600 hover:text-blue-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:text-blue-400 dark:hover:bg-gray-700 transition-colors"
             >
-              Link
+              {{ tAdvanced('bar.link') }}
             </button>
             <button
               type="button"
               @click="startRename(entry)"
-              title="Rename basket"
+              :title="tAdvanced('bar.renameTitle')"
               class="px-2 py-1 rounded text-xs text-gray-600 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-300 dark:hover:text-white dark:hover:bg-gray-700 transition-colors"
             >
-              Rename
+              {{ tAdvanced('bar.rename') }}
             </button>
             <button
               type="button"
               @click="handleDuplicateSaved(entry)"
-              title="Duplicate basket"
+              :title="tAdvanced('bar.copyTitle')"
               class="px-2 py-1 rounded text-xs text-gray-600 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-300 dark:hover:text-white dark:hover:bg-gray-700 transition-colors"
             >
-              Copy
+              {{ tAdvanced('bar.copy') }}
             </button>
             <button
               type="button"
               @click="handleDeleteSaved(entry.id)"
-              title="Delete basket"
+              :title="tAdvanced('bar.deleteTitle')"
               class="px-2 py-1 rounded text-xs text-gray-500 hover:text-red-600 hover:bg-red-50 dark:text-gray-400 dark:hover:text-red-400 dark:hover:bg-red-950/40 transition-colors"
             >
-              Delete
+              {{ tAdvanced('bar.delete') }}
             </button>
           </div>
         </li>
@@ -326,10 +326,10 @@
       <div class="flex items-center justify-between">
         <div>
           <h3 class="text-sm font-semibold text-gray-900 dark:text-white">
-            Share &amp; Export {{ subMode === 'pricecatcher' ? 'PriceCatcher Cart' : 'CPI Basket' }}
+            {{ subMode === 'pricecatcher' ? tAdvanced('bar.shareTitlePc') : tAdvanced('bar.shareTitleCpi') }}
           </h3>
           <p class="text-xs text-gray-500 dark:text-gray-400">
-            Stateless link — works offline and never expires ({{ currentShareUrl.length }} chars)
+            {{ tAdvanced('bar.shareSub', { n: currentShareUrl.length }) }}
           </p>
         </div>
         <button
@@ -337,7 +337,7 @@
           @click="openPanel = null"
           class="text-xs text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
         >
-          Close
+          {{ tCommon('common.close') }}
         </button>
       </div>
 
@@ -347,7 +347,7 @@
           type="text"
           readonly
           :value="currentShareUrl"
-          aria-label="Shareable basket URL"
+          :aria-label="tAdvanced('bar.shareUrlAria')"
           @focus="($event.target as HTMLInputElement).select()"
           class="flex-1 rounded-md border border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/60 text-gray-700 dark:text-gray-200 py-1.5 px-3 text-xs font-mono focus:border-blue-500 focus:outline-none"
         />
@@ -357,7 +357,7 @@
             @click="copyCurrentLink"
             class="px-3 py-1.5 rounded-md text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white transition-colors"
           >
-            {{ copiedQuick ? 'Copied!' : 'Copy Link' }}
+            {{ copiedQuick ? tAdvanced('bar.copied') : tAdvanced('bar.copyLink') }}
           </button>
           <button
             v-if="canNativeShare"
@@ -365,7 +365,7 @@
             @click="handleNativeShare"
             class="px-3 py-1.5 rounded-md text-xs font-medium border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 hover:border-blue-400 transition-colors"
           >
-            Share...
+            {{ tAdvanced('bar.nativeShare') }}
           </button>
         </div>
       </div>
@@ -375,7 +375,7 @@
         <!-- Export Buttons -->
         <div class="space-y-2">
           <p class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
-            Download &amp; Export
+            {{ tAdvanced('bar.downloadExport') }}
           </p>
           <div class="flex flex-col gap-2">
             <button
@@ -386,10 +386,10 @@
             >
               <div>
                 <div class="text-xs font-semibold text-gray-900 dark:text-gray-100">
-                  {{ generatingPng ? 'Rendering PNG...' : 'Inflation Receipt Card (.png)' }}
+                  {{ generatingPng ? tAdvanced('bar.pngRendering') : tAdvanced('bar.pngTitle') }}
                 </div>
                 <div class="text-[11px] text-gray-500 dark:text-gray-400">
-                  Clean visual summary ready for WhatsApp, Telegram, or X
+                  {{ tAdvanced('bar.pngDesc') }}
                 </div>
               </div>
               <span class="text-xs font-semibold text-blue-600 dark:text-blue-400 shrink-0">PNG</span>
@@ -402,10 +402,10 @@
             >
               <div>
                 <div class="text-xs font-semibold text-gray-900 dark:text-gray-100">
-                  Breakdown Spreadsheet (.csv)
+                  {{ tAdvanced('bar.csvTitle') }}
                 </div>
                 <div class="text-[11px] text-gray-500 dark:text-gray-400">
-                  Itemized values, weights/quantities &amp; % changes for Excel
+                  {{ tAdvanced('bar.csvDesc') }}
                 </div>
               </div>
               <span class="text-xs font-semibold text-emerald-700 dark:text-emerald-400 shrink-0">CSV</span>
@@ -418,10 +418,10 @@
             >
               <div>
                 <div class="text-xs font-semibold text-gray-900 dark:text-gray-100">
-                  Portable Basket File (.json)
+                  {{ tAdvanced('bar.jsonTitle') }}
                 </div>
                 <div class="text-[11px] text-gray-500 dark:text-gray-400">
-                  Re-importable backup for another browser or device
+                  {{ tAdvanced('bar.jsonDesc') }}
                 </div>
               </div>
               <span class="text-xs font-semibold text-gray-600 dark:text-gray-300 shrink-0">JSON</span>
@@ -432,7 +432,7 @@
         <!-- QR Code Handoff -->
         <div class="flex flex-col items-center justify-center rounded-md border border-gray-200 dark:border-gray-700 bg-gray-50/60 dark:bg-gray-900/50 p-3 text-center space-y-2">
           <p class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
-            Scan on Phone (QR)
+            {{ tAdvanced('bar.qrHeading') }}
           </p>
           <div
             v-if="qrData"
@@ -444,14 +444,14 @@
               height="148"
               shape-rendering="crispEdges"
               role="img"
-              aria-label="QR code for shareable basket link"
+              :aria-label="tAdvanced('bar.qrAria')"
             >
               <rect width="100%" height="100%" fill="#FFFFFF" />
               <path :d="qrData.path" fill="#0F172A" />
             </svg>
           </div>
           <p v-else class="text-xs text-gray-500 dark:text-gray-400 py-6">
-            Basket URL exceeds QR capacity ({{ currentShareUrl.length }} chars). Use Copy Link or Export JSON instead.
+            {{ tAdvanced('bar.qrOverflow', { n: currentShareUrl.length }) }}
           </p>
         </div>
       </div>
@@ -461,6 +461,10 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import { formatShortDate } from '@/i18n'
+import { tCommon } from '@/i18n/common'
+import { tAdvanced } from '@/i18n/advanced'
+import { locale } from '@/state/localeState'
 import { advancedBasketState } from '@/state/advancedBasketState'
 import { applyPriceCatcherSnapshot, priceCatcherState } from '@/state/priceCatcherState'
 import { loadAdvancedMonthlyDatasets } from '@/services/advancedBasketService'
@@ -603,7 +607,8 @@ const togglePanel = (panel: 'save' | 'saved' | 'share') => {
       suggestDefaultBasketName(
         subMode.value === 'pricecatcher' ? 'pricecatcher' : 'cpi',
         priceCatcherState.selectedPremiseCode.value,
-        subMode.value === 'pricecatcher' ? priceCatcherState.cart.value.length : items.value.length
+        subMode.value === 'pricecatcher' ? priceCatcherState.cart.value.length : items.value.length,
+        locale.value
       )
   }
   if (panel === 'saved') {
@@ -622,27 +627,35 @@ const handleSaveNew = () => {
   if (subMode.value === 'pricecatcher') {
     const snap = getCurrentPriceCatcherSnapshot()
     if (!snap || snap.cart.length === 0) {
-      notify('Add at least one item to your cart before saving.', 'error')
+      notify(tAdvanced('bar.toastAddCartItem'), 'error')
       return
     }
-    const created = createSavedPriceCatcherBasket(name || 'PriceCatcher Cart', snap)
+    const created = createSavedPriceCatcherBasket(
+      name || tAdvanced('bar.badgePc'),
+      snap,
+      locale.value
+    )
     persistList([created, ...savedBaskets.value])
     loadedBasketId.value = created.id
     loadedBasketName.value = created.name
     openPanel.value = null
-    notify(`Saved "${created.name}"`)
+    notify(tAdvanced('bar.toastSaved', { name: created.name }))
     trackEvent('BasketPersistence', 'Save', 'pricecatcher')
   } else {
     if (items.value.length === 0) {
-      notify('Add at least one CPI category before saving.', 'error')
+      notify(tAdvanced('bar.toastAddCpiCat'), 'error')
       return
     }
-    const created = createSavedCpiBasket(name || 'Custom CPI Basket', getCurrentCpiSnapshot())
+    const created = createSavedCpiBasket(
+      name || tAdvanced('bar.defaultCustomCpi'),
+      getCurrentCpiSnapshot(),
+      locale.value
+    )
     persistList([created, ...savedBaskets.value])
     loadedBasketId.value = created.id
     loadedBasketName.value = created.name
     openPanel.value = null
-    notify(`Saved "${created.name}"`)
+    notify(tAdvanced('bar.toastSaved', { name: created.name }))
     trackEvent('BasketPersistence', 'Save', 'cpi')
   }
 }
@@ -666,7 +679,7 @@ const handleOverwriteLoaded = () => {
   persistList(nextList)
   loadedBasketName.value = updatedName
   openPanel.value = null
-  notify(`Updated "${updatedName}"`)
+  notify(tAdvanced('bar.toastUpdated', { name: updatedName }))
 }
 
 const handleLoadSaved = async (entry: SavedBasket) => {
@@ -687,7 +700,7 @@ const handleLoadSaved = async (entry: SavedBasket) => {
     loadedBasketId.value = entry.id
     loadedBasketName.value = entry.name
     openPanel.value = null
-    notify(`Loaded "${entry.name}"`)
+    notify(tAdvanced('bar.toastLoaded', { name: entry.name }))
     trackEvent('BasketPersistence', 'Load', 'cpi')
   } else {
     subMode.value = 'pricecatcher'
@@ -696,10 +709,10 @@ const handleLoadSaved = async (entry: SavedBasket) => {
       loadedBasketId.value = entry.id
       loadedBasketName.value = entry.name
       openPanel.value = null
-      notify(`Loaded "${entry.name}"`)
+      notify(tAdvanced('bar.toastLoaded', { name: entry.name }))
       trackEvent('BasketPersistence', 'Load', 'pricecatcher')
     } else {
-      notify('Premise from saved cart was not found in current PriceCatcher directory.', 'error')
+      notify(tAdvanced('bar.toastPremiseNotFound'), 'error')
     }
   }
 }
@@ -724,12 +737,13 @@ const commitRename = (id: string) => {
 }
 
 const handleDuplicateSaved = (entry: SavedBasket) => {
+  const copyName = tAdvanced('bar.copySuffix', { name: entry.name })
   const dup =
     entry.kind === 'cpi'
-      ? createSavedCpiBasket(`${entry.name} (Copy)`, entry.payload)
-      : createSavedPriceCatcherBasket(`${entry.name} (Copy)`, entry.payload)
+      ? createSavedCpiBasket(copyName, entry.payload, locale.value)
+      : createSavedPriceCatcherBasket(copyName, entry.payload, locale.value)
   persistList([dup, ...savedBaskets.value])
-  notify(`Duplicated as "${dup.name}"`)
+  notify(tAdvanced('bar.toastDuplicated', { name: dup.name }))
 }
 
 const handleDeleteSaved = (id: string) => {
@@ -738,7 +752,7 @@ const handleDeleteSaved = (id: string) => {
     loadedBasketId.value = null
     loadedBasketName.value = ''
   }
-  notify('Deleted saved basket.')
+  notify(tAdvanced('bar.toastDeleted'))
 }
 
 const copyTextToClipboard = async (text: string): Promise<boolean> => {
@@ -774,10 +788,10 @@ const copyCurrentLink = async () => {
     copyTimer = window.setTimeout(() => {
       copiedQuick.value = false
     }, 2000)
-    notify('Shareable basket link copied to clipboard.')
+    notify(tAdvanced('bar.toastLinkCopied'))
     trackEvent('BasketPersistence', 'Copy Link', subMode.value)
   } else {
-    notify('Could not copy automatically — select the URL in Share & Export.', 'error')
+    notify(tAdvanced('bar.toastCopyFailed'), 'error')
   }
 }
 
@@ -787,15 +801,20 @@ const copySavedLink = async (entry: SavedBasket) => {
       ? buildCpiShareUrl(entry.payload, entry.name)
       : buildPriceCatcherShareUrl(entry.payload, entry.name)
   const ok = await copyTextToClipboard(url)
-  notify(ok ? `Copied link for "${entry.name}".` : 'Failed to copy link.', ok ? 'success' : 'error')
+  notify(
+    ok
+      ? tAdvanced('bar.toastSavedLinkCopied', { name: entry.name })
+      : tAdvanced('bar.toastSavedLinkFailed'),
+    ok ? 'success' : 'error'
+  )
 }
 
 const handleNativeShare = async () => {
   if (!canNativeShare.value || !currentShareUrl.value) return
   try {
     await navigator.share({
-      title: loadedBasketName.value || 'Malaysia Inflation Calculator Basket',
-      text: 'Check out my custom Malaysian inflation basket calculation:',
+      title: loadedBasketName.value || tAdvanced('bar.nativeTitle'),
+      text: tAdvanced('bar.nativeText'),
       url: currentShareUrl.value,
     })
     trackEvent('BasketPersistence', 'Native Share', subMode.value)
@@ -811,21 +830,26 @@ const handleDownloadReceiptPng = async () => {
     if (subMode.value === 'pricecatcher') {
       const snap = getCurrentPriceCatcherSnapshot()
       if (snap) {
-        blob = await generatePriceCatcherReceiptPng(snap, loadedBasketName.value || undefined)
+        blob = await generatePriceCatcherReceiptPng(
+          snap,
+          loadedBasketName.value || undefined,
+          locale.value
+        )
       }
     } else {
       blob = await generateCpiReceiptPng(
         getCurrentCpiSnapshot(),
-        loadedBasketName.value || 'Custom Malaysia CPI Basket'
+        loadedBasketName.value || tAdvanced('bar.defaultCustomCpi'),
+        locale.value
       )
     }
     if (!blob) {
-      notify('No valid calculation available to render receipt.', 'error')
+      notify(tAdvanced('bar.toastNoValidReceipt'), 'error')
       return
     }
     const stamp = new Date().toISOString().slice(0, 10)
     triggerFileDownload(blob, `malaysia-inflation-receipt-${stamp}.png`)
-    notify('Downloaded Inflation Receipt PNG.')
+    notify(tAdvanced('bar.toastPngDownloaded'))
     trackEvent('BasketPersistence', 'Export PNG', subMode.value)
   } finally {
     generatingPng.value = false
@@ -836,12 +860,12 @@ const handleDownloadCsv = () => {
   let csv: string | null = null
   if (subMode.value === 'pricecatcher') {
     const snap = getCurrentPriceCatcherSnapshot()
-    if (snap) csv = buildPriceCatcherCsv(snap)
+    if (snap) csv = buildPriceCatcherCsv(snap, locale.value)
   } else {
-    csv = buildCpiBreakdownCsv(getCurrentCpiSnapshot())
+    csv = buildCpiBreakdownCsv(getCurrentCpiSnapshot(), locale.value)
   }
   if (!csv) {
-    notify('No valid breakdown available to export.', 'error')
+    notify(tAdvanced('bar.toastNoValidCsv'), 'error')
     return
   }
   const stamp = new Date().toISOString().slice(0, 10)
@@ -849,7 +873,7 @@ const handleDownloadCsv = () => {
     new Blob([csv], { type: 'text/csv;charset=utf-8' }),
     `malaysia-inflation-${subMode.value}-${stamp}.csv`
   )
-  notify('Downloaded CSV breakdown.')
+  notify(tAdvanced('bar.toastCsvDownloaded'))
   trackEvent('BasketPersistence', 'Export CSV', subMode.value)
 }
 
@@ -859,14 +883,16 @@ const handleDownloadCurrentJson = () => {
     const snap = getCurrentPriceCatcherSnapshot()
     if (snap) {
       entry = createSavedPriceCatcherBasket(
-        loadedBasketName.value || snap.premiseName || 'PriceCatcher Cart',
-        snap
+        loadedBasketName.value || snap.premiseName || tAdvanced('bar.badgePc'),
+        snap,
+        locale.value
       )
     }
   } else if (items.value.length > 0) {
     entry = createSavedCpiBasket(
-      loadedBasketName.value || 'Custom CPI Basket',
-      getCurrentCpiSnapshot()
+      loadedBasketName.value || tAdvanced('bar.defaultCustomCpi'),
+      getCurrentCpiSnapshot(),
+      locale.value
     )
   }
   if (!entry) return
@@ -876,7 +902,7 @@ const handleDownloadCurrentJson = () => {
     new Blob([json], { type: 'application/json;charset=utf-8' }),
     `inflation-basket-${stamp}.json`
   )
-  notify('Exported basket JSON.')
+  notify(tAdvanced('bar.toastJsonExported'))
   trackEvent('BasketPersistence', 'Export JSON', subMode.value)
 }
 
@@ -888,7 +914,7 @@ const handleExportAllJson = () => {
     new Blob([json], { type: 'application/json;charset=utf-8' }),
     `inflation-baskets-backup-${stamp}.json`
   )
-  notify(`Exported ${savedBaskets.value.length} saved baskets.`)
+  notify(tAdvanced('bar.toastAllExported', { n: savedBaskets.value.length }))
 }
 
 const triggerImportJson = () => {
@@ -903,36 +929,51 @@ const handleImportFile = async (event: Event) => {
 
   try {
     const text = await file.text()
-    const parsed = parseImportBundle(text)
+    const parsed = parseImportBundle(text, locale.value)
     if (parsed.error) {
       notify(parsed.error, 'error')
       return
     }
     persistList([...parsed.baskets, ...savedBaskets.value])
-    const skippedNote = parsed.skipped > 0 ? ` (${parsed.skipped} invalid skipped)` : ''
-    notify(
-      `Imported ${parsed.baskets.length} ${parsed.baskets.length === 1 ? 'basket' : 'baskets'}${skippedNote}.`
-    )
+    const skippedNote =
+      parsed.skipped > 0 ? tAdvanced('bar.skippedNote', { n: parsed.skipped }) : ''
+    const msgKey =
+      parsed.baskets.length === 1
+        ? 'bar.toastImportedSingular'
+        : 'bar.toastImportedPlural'
+    notify(tAdvanced(msgKey, { n: parsed.baskets.length, skipped: skippedNote }))
     trackEvent('BasketPersistence', 'Import JSON', String(parsed.baskets.length))
   } catch {
-    notify('Could not read the selected file.', 'error')
+    notify(tAdvanced('bar.toastFileReadFailed'), 'error')
   }
 }
 
 const describeSavedBasket = (entry: SavedBasket): string => {
+  const dateStr = formatShortDate(entry.updatedAt, locale.value)
   if (entry.kind === 'cpi') {
-    const p1 = entry.payload.granularity === 'm' ? `${entry.payload.year1}-${String(entry.payload.month1).padStart(2, '0')}` : String(entry.payload.year1)
-    const p2 = entry.payload.granularity === 'm' ? `${entry.payload.year2}-${String(entry.payload.month2).padStart(2, '0')}` : String(entry.payload.year2)
-    return `${entry.payload.items.length} categories · ${p1} → ${p2}`
+    const p1 =
+      entry.payload.granularity === 'm'
+        ? `${entry.payload.year1}-${String(entry.payload.month1).padStart(2, '0')}`
+        : String(entry.payload.year1)
+    const p2 =
+      entry.payload.granularity === 'm'
+        ? `${entry.payload.year2}-${String(entry.payload.month2).padStart(2, '0')}`
+        : String(entry.payload.year2)
+    return tAdvanced('bar.metaCpi', {
+      n: entry.payload.items.length,
+      p1,
+      p2,
+      date: dateStr,
+    })
   }
   const pName = entry.payload.premiseName ? `${entry.payload.premiseName} · ` : ''
-  return `${pName}${entry.payload.cart.length} items · ${entry.payload.ym1} → ${entry.payload.ym2}`
-}
-
-const formatShortDate = (iso: string): string => {
-  const d = new Date(iso)
-  if (Number.isNaN(d.getTime())) return ''
-  return d.toLocaleDateString('en-MY', { day: 'numeric', month: 'short', year: 'numeric' })
+  return tAdvanced('bar.metaPc', {
+    premise: pName,
+    n: entry.payload.cart.length,
+    p1: entry.payload.ym1,
+    p2: entry.payload.ym2,
+    date: dateStr,
+  })
 }
 
 onMounted(() => {

@@ -1,59 +1,64 @@
 <template>
   <div>
     <div class="mb-7">
-      <label for="type" class="block font-medium text-gray-700 dark:text-gray-300">Type</label>
+      <label for="type" class="block font-medium text-gray-700 dark:text-gray-300">{{ tSimple('simple.typeLabel') }}</label>
       <select id="type" v-model="inflationType" @change="typeChanged" class="mt-2 block w-full rounded-md border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 py-2 px-3 shadow-sm focus:border-blue-500 dark:focus:border-blue-400 focus:outline-none focus:ring-blue-500 dark:focus:ring-blue-400">
-        <option :value="InflationType.General">GI · General Inflation (1960 - 2025)</option>
-        <option :value="InflationType.TotalCPI">00 · Overall CPI (1960 - 2026)</option>
-        <option :value="InflationType.CoreCPI">CO · Core CPI — Overall (2018 - 2026)</option>
-        <option :value="InflationType.Food">01 · Food (1980 - 2026)</option>
-        <option :value="InflationType.AlcoholTobacco">02 · Alcoholic Beverages and Tobacco (1980 - 2026)</option>
-        <option :value="InflationType.Clothing">03 · Clothing and Footwear (1980 - 2026)</option>
-        <option :value="InflationType.Housing">04 · Housing, Water, Electricity, Gas and Other Fuels (1980 - 2026)</option>
-        <option :value="InflationType.Furnishing">05 · Furnishings, Households Equipment and Routine Household Maintenance (1980 - 2026)</option>
-        <option :value="InflationType.Health">06 · Health (1980 - 2026)</option>
-        <option :value="InflationType.Transport">07 · Transport (1980 - 2026)</option>
-        <option :value="InflationType.Communication">08 · Communication (2003 - 2026)</option>
-        <option :value="InflationType.Recreative">09 · Recreation Services and Culture (1980 - 2026)</option>
-        <option :value="InflationType.Education">10 · Education (2003 - 2026)</option>
-        <option :value="InflationType.RestaurantHotels">11 · Restaurants and Hotels (2003 - 2026)</option>
-        <option :value="InflationType.Insurance">12 · Insurance &amp; Financial Services (2010 - 2026)</option>
-        <option :value="InflationType.Misc">13 · Miscellaneous Goods and Services (2003 - 2026)</option>
-        <option :value="InflationType.BigMac">BM · Big Mac Index (2000 - 2026)</option>
+        <option :value="InflationType.General">{{ tSimple('simple.type.general') }}</option>
+        <option :value="InflationType.TotalCPI">{{ tSimple('simple.type.total') }}</option>
+        <option :value="InflationType.CoreCPI">{{ tSimple('simple.type.core') }}</option>
+        <option :value="InflationType.Food">{{ tSimple('simple.type.food') }}</option>
+        <option :value="InflationType.AlcoholTobacco">{{ tSimple('simple.type.alcoholTobacco') }}</option>
+        <option :value="InflationType.Clothing">{{ tSimple('simple.type.clothing') }}</option>
+        <option :value="InflationType.Housing">{{ tSimple('simple.type.housing') }}</option>
+        <option :value="InflationType.Furnishing">{{ tSimple('simple.type.furnishing') }}</option>
+        <option :value="InflationType.Health">{{ tSimple('simple.type.health') }}</option>
+        <option :value="InflationType.Transport">{{ tSimple('simple.type.transport') }}</option>
+        <option :value="InflationType.Communication">{{ tSimple('simple.type.communication') }}</option>
+        <option :value="InflationType.Recreative">{{ tSimple('simple.type.recreative') }}</option>
+        <option :value="InflationType.Education">{{ tSimple('simple.type.education') }}</option>
+        <option :value="InflationType.RestaurantHotels">{{ tSimple('simple.type.restaurantHotels') }}</option>
+        <option :value="InflationType.Insurance">{{ tSimple('simple.type.insurance') }}</option>
+        <option :value="InflationType.Misc">{{ tSimple('simple.type.misc') }}</option>
+        <option :value="InflationType.BigMac">{{ tSimple('simple.type.bigMac') }}</option>
       </select>
     </div>
 
     <div class="mb-7" v-if="!isNationalOnly">
-      <label for="part" class="block font-medium text-gray-700 dark:text-gray-300">Region / State / Group</label>
+      <label for="part" class="block font-medium text-gray-700 dark:text-gray-300">{{ tSimple('simple.partLabel') }}</label>
       <select id="part" v-model.number="part" class="mt-2 block w-full rounded-md border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 py-2 px-3 shadow-sm focus:border-blue-500 dark:focus:border-blue-400 focus:outline-none focus:ring-blue-500 dark:focus:ring-blue-400">
-        <optgroup label="National & Macro Regions">
-          <option v-for="opt in macroRegionOptions" :key="opt.label" :value="opt.value">
+        <optgroup :label="tSimple('simple.group.macro')">
+          <option v-for="opt in macroRegionOptions" :key="opt.value" :value="opt.value">
             {{ formatPartOptionLabel(opt.label, opt.value) }}
           </option>
         </optgroup>
-        <optgroup label="By Strata & Income Group">
-          <option v-for="opt in demographicOptions" :key="opt.label" :value="opt.value">
+        <optgroup :label="tSimple('simple.group.demographic')">
+          <option v-for="opt in demographicOptions" :key="opt.value" :value="opt.value">
             {{ formatPartOptionLabel(opt.label, opt.value) }}
           </option>
         </optgroup>
-        <optgroup label="States & Federal Territories">
-          <option v-for="opt in stateOptions" :key="opt.label" :value="opt.value">
+        <optgroup :label="tSimple('simple.group.states')">
+          <option v-for="opt in stateOptions" :key="opt.value" :value="opt.value">
             {{ formatPartOptionLabel(opt.label, opt.value) }}
           </option>
         </optgroup>
       </select>
       <p v-if="!isMonthlyActive && isDifferentFromMain && selectedPartYearRange" class="mt-2 text-sm text-gray-500 dark:text-gray-400">
-        Data available for selected region/group: {{ selectedPartYearRange.min }} - {{ selectedPartYearRange.max }}
+        {{ tSimple('simple.rangeYearly', { min: selectedPartYearRange.min, max: selectedPartYearRange.max }) }}
       </p>
       <p v-else-if="isMonthlyActive && availableMonthRange" class="mt-2 text-sm text-gray-500 dark:text-gray-400">
-        Monthly data available: {{ formatSimplePeriodShort(availableMonthRange.minYear, availableMonthRange.minMonth) }} - {{ formatSimplePeriodShort(availableMonthRange.maxYear, availableMonthRange.maxMonth) }}
+        {{
+          tSimple('simple.rangeMonthly', {
+            min: formatSimplePeriodShort(availableMonthRange.minYear, availableMonthRange.minMonth, locale),
+            max: formatSimplePeriodShort(availableMonthRange.maxYear, availableMonthRange.maxMonth, locale),
+          })
+        }}
       </p>
     </div>
 
     <!-- Period Granularity Toggle (National 2D, Core, Urban, Rural, Low-Income) -->
     <div v-if="canUseMonthly" class="flex items-center justify-between mb-6">
-      <span class="font-medium text-gray-700 dark:text-gray-300">Period Mode</span>
-      <div class="inline-flex rounded-md shadow-sm" role="group" aria-label="Period granularity">
+      <span class="font-medium text-gray-700 dark:text-gray-300">{{ tCommon('common.periodMode') }}</span>
+      <div class="inline-flex rounded-md shadow-sm" role="group" :aria-label="tCommon('common.periodGranularityAria')">
         <button
           type="button"
           @click="setGranularity('y')"
@@ -64,7 +69,7 @@
               : 'border-gray-300 bg-white text-gray-600 hover:border-blue-500 hover:bg-blue-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:border-blue-400 dark:hover:bg-blue-900/30'
           "
         >
-          Yearly (Avg)
+          {{ tCommon('common.yearlyAvg') }}
         </button>
         <button
           type="button"
@@ -76,7 +81,7 @@
               : 'border-gray-300 bg-white text-gray-600 hover:border-blue-500 hover:bg-blue-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:border-blue-400 dark:hover:bg-blue-900/30'
           "
         >
-          Monthly
+          {{ tCommon('common.monthly') }}
         </button>
       </div>
     </div>
@@ -84,27 +89,27 @@
     <!-- Value & Start Period Inputs -->
     <div class="flex flex-col md:flex-row md:space-x-7 space-y-7 md:space-y-0 mb-7">
       <div class="md:w-1/2">
-        <label for="value1" class="block font-medium text-gray-700 dark:text-gray-300">Value</label>
+        <label for="value1" class="block font-medium text-gray-700 dark:text-gray-300">{{ tCommon('common.value') }}</label>
         <div class="mt-2 flex rounded-md">
           <span class="inline-flex items-center rounded-l-md border border-r-0 border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-700/60 px-4 text-gray-700 dark:text-gray-200 font-medium">RM</span>
           <input type="number" name="value1" v-model.number="value1" id="value1" class="block w-full flex-1 rounded-none rounded-r-md border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 dark:placeholder-gray-500 focus:border-blue-500 dark:focus:border-blue-400 focus:ring-blue-500 dark:focus:ring-blue-400 h-12" placeholder="1500">
         </div>
       </div>
       <div class="md:w-1/2">
-        <label for="year1" class="block font-medium text-gray-700 dark:text-gray-300">In</label>
+        <label for="year1" class="block font-medium text-gray-700 dark:text-gray-300">{{ tCommon('common.in') }}</label>
         <div v-if="!isMonthlyActive" class="mt-2 flex rounded-md">
-          <span class="inline-flex items-center rounded-l-md border border-r-0 border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-700/60 px-4 text-gray-700 dark:text-gray-200 font-medium">Year</span>
+          <span class="inline-flex items-center rounded-l-md border border-r-0 border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-700/60 px-4 text-gray-700 dark:text-gray-200 font-medium">{{ tCommon('common.year') }}</span>
           <input type="number" name="year1" v-model.lazy.number="year1" id="year1" class="block w-full flex-1 rounded-none rounded-r-md border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 dark:placeholder-gray-500 focus:border-blue-500 dark:focus:border-blue-400 focus:ring-blue-500 dark:focus:ring-blue-400 h-12" placeholder="2020">
         </div>
         <div v-else class="mt-2 flex rounded-md">
           <select
             v-model.number="month1"
-            aria-label="Start month"
+            :aria-label="tCommon('common.startMonthAria')"
             class="rounded-l-md border border-r-0 border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-700/60 pl-3 pr-8 text-gray-700 dark:text-gray-200 font-medium focus:border-blue-500 dark:focus:border-blue-400 focus:outline-none focus:ring-blue-500 dark:focus:ring-blue-400 h-12"
           >
             <option
-              v-for="(mLabel, idx) in SIMPLE_MONTH_NAMES"
-              :key="mLabel"
+              v-for="(mLabel, idx) in monthNames"
+              :key="idx"
               :value="idx + 1"
               :disabled="idx + 1 > maxMonthForYear1"
             >
@@ -116,7 +121,7 @@
             v-model.lazy.number="year1"
             type="number"
             name="year1"
-            aria-label="Start year"
+            :aria-label="tCommon('common.startYearAria')"
             :min="availableMonthRange?.minYear"
             :max="availableMonthRange?.maxYear"
             class="block w-full flex-1 rounded-none rounded-r-md border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 dark:placeholder-gray-500 focus:border-blue-500 dark:focus:border-blue-400 focus:ring-blue-500 dark:focus:ring-blue-400 h-12"
@@ -143,7 +148,7 @@
 
     <!-- Result Card -->
     <div class="border border-gray-300 dark:border-gray-700 dark:bg-gray-800/50 p-4 text-center rounded-t-md space-y-4">
-      <p class="text-blue-500 dark:text-blue-400 text-sm font-bold uppercase tracking-wider">is equivalent to</p>
+      <p class="text-blue-500 dark:text-blue-400 text-sm font-bold uppercase tracking-wider">{{ tCommon('common.isEquivalentTo') }}</p>
       <div class="flex justify-center items-baseline space-x-1 dark:text-white">
         <p v-if="!isLoadingMonthly && !hasMonthlyError">RM</p>
         <h2
@@ -159,20 +164,20 @@
           @click="retryMonthlyLoad"
           class="text-sm text-blue-600 dark:text-blue-400 hover:underline font-medium"
         >
-          Retry loading monthly data
+          {{ tCommon('common.retryMonthly') }}
         </button>
       </div>
       <div class="flex flex-wrap gap-2 justify-center items-center">
-        <p class="text-blue-500 dark:text-blue-400 text-sm font-bold uppercase tracking-wider">in</p>
+        <p class="text-blue-500 dark:text-blue-400 text-sm font-bold uppercase tracking-wider">{{ tCommon('common.inTarget') }}</p>
         <select
           v-if="isMonthlyActive"
           v-model.number="month2"
-          aria-label="Target month"
+          :aria-label="tCommon('common.targetMonthAria')"
           class="border border-gray-300 dark:border-gray-700 rounded-md py-1 pl-2.5 pr-7 text-sm font-medium text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800 focus:border-blue-500 dark:focus:border-blue-400 focus:outline-none focus:ring-blue-500 dark:focus:ring-blue-400"
         >
           <option
-            v-for="(mLabel, idx) in SIMPLE_MONTH_NAMES"
-            :key="mLabel"
+            v-for="(mLabel, idx) in monthNames"
+            :key="idx"
             :value="idx + 1"
             :disabled="idx + 1 > maxMonthForYear2"
           >
@@ -182,7 +187,7 @@
         <input
           type="number"
           v-model.lazy.number="year2"
-          aria-label="Target year"
+          :aria-label="tCommon('common.targetYearAria')"
           class="border-none p-0 w-20 bg-transparent dark:bg-transparent text-gray-900 dark:text-gray-100 focus:ring-0"
         >
       </div>
@@ -197,7 +202,6 @@ import { calculatorState } from "../state/calculatorState"
 <script setup lang="ts">
 import { computed, watch } from "vue"
 import {
-  SIMPLE_MONTH_NAMES,
   SimpleGranularity,
   formatSimplePeriodShort,
   formatSimpleYearMonth,
@@ -212,27 +216,32 @@ import {
   loadSimpleMonthlyData,
   supportsMonthlyMode,
 } from '@/services/inflationService'
+import { getMonthNames } from '@/i18n'
+import { tCommon } from '@/i18n/common'
+import { tSimple } from '@/i18n/simple'
+import { locale } from '@/state/localeState'
 import { InflationType } from '@/types/InflatitonTypeEnum'
 import { MalaysiaPart } from "@/types/malaysiaPartEnum"
 import { trackEvent } from "@/helpers/matomo"
 
 const { year1, year2, month1, month2, granularity, value1, inflationType, part } = calculatorState
 const monthlyLoadState = getSimpleMonthlyLoadState()
+const monthNames = computed(() => getMonthNames(locale.value))
 
-const macroRegionOptions = [
-  { value: MalaysiaPart.Malaysia, label: 'Malaysia (National)' },
-  { value: MalaysiaPart.Semenanjung, label: 'Semenanjung (Peninsular Malaysia)' },
-  { value: MalaysiaPart.SabahLabuan, label: 'Sabah & Labuan' },
-  { value: MalaysiaPart.Sarawak, label: 'Sarawak' },
-]
+const macroRegionOptions = computed(() => [
+  { value: MalaysiaPart.Malaysia, label: tSimple('simple.part.malaysia') },
+  { value: MalaysiaPart.Semenanjung, label: tSimple('simple.part.semenanjung') },
+  { value: MalaysiaPart.SabahLabuan, label: tSimple('simple.part.sabahLabuan') },
+  { value: MalaysiaPart.Sarawak, label: tSimple('simple.part.sarawak') },
+])
 
-const demographicOptions = [
-  { value: MalaysiaPart.Urban, label: 'Urban (Bandar)' },
-  { value: MalaysiaPart.Rural, label: 'Rural (Luar Bandar)' },
-  { value: MalaysiaPart.LowIncome, label: 'Low-Income (< RM 3,000/mo)' },
-]
+const demographicOptions = computed(() => [
+  { value: MalaysiaPart.Urban, label: tSimple('simple.part.urban') },
+  { value: MalaysiaPart.Rural, label: tSimple('simple.part.rural') },
+  { value: MalaysiaPart.LowIncome, label: tSimple('simple.part.lowIncome') },
+])
 
-const stateOptions = [
+const stateOptions = computed(() => [
   { value: MalaysiaPart.Johor, label: 'Johor' },
   { value: MalaysiaPart.Kedah, label: 'Kedah' },
   { value: MalaysiaPart.Kelantan, label: 'Kelantan' },
@@ -242,14 +251,14 @@ const stateOptions = [
   { value: MalaysiaPart.Perak, label: 'Perak' },
   { value: MalaysiaPart.Perlis, label: 'Perlis' },
   { value: MalaysiaPart.PulauPinang, label: 'Pulau Pinang' },
-  { value: MalaysiaPart.Sabah, label: 'Sabah (State)' },
-  { value: MalaysiaPart.Sarawak, label: 'Sarawak (State)' },
+  { value: MalaysiaPart.Sabah, label: tSimple('simple.part.sabah') },
+  { value: MalaysiaPart.Sarawak, label: tSimple('simple.part.sarawakState') },
   { value: MalaysiaPart.Selangor, label: 'Selangor' },
   { value: MalaysiaPart.Terengganu, label: 'Terengganu' },
   { value: MalaysiaPart.KualaLumpur, label: 'W.P. Kuala Lumpur' },
   { value: MalaysiaPart.Labuan, label: 'W.P. Labuan' },
   { value: MalaysiaPart.Putrajaya, label: 'W.P. Putrajaya' },
-]
+])
 
 const isNationalOnly = computed(() => isNationalOnlyType(inflationType.value))
 const canUseMonthly = computed(() => supportsMonthlyMode(inflationType.value, part.value))
@@ -350,19 +359,19 @@ const outOfRangeInfo = computed(() => {
     const endInvalid = !Number.isInteger(year2.value) || ym2 < range.minYm || ym2 > range.maxYm
     if (!startInvalid && !endInvalid) return null
 
-    const minLabel = formatSimplePeriodShort(range.minYear, range.minMonth)
-    const maxLabel = formatSimplePeriodShort(range.maxYear, range.maxMonth)
+    const minLabel = formatSimplePeriodShort(range.minYear, range.minMonth, locale.value)
+    const maxLabel = formatSimplePeriodShort(range.maxYear, range.maxMonth, locale.value)
     const startTargetLabel = !Number.isInteger(year1.value) || ym1 < range.minYm ? minLabel : maxLabel
     const endTargetLabel = !Number.isInteger(year2.value) || ym2 > range.maxYm ? maxLabel : minLabel
 
     return {
-      message: `Monthly data for this selection is available from ${minLabel} to ${maxLabel}.`,
+      message: tSimple('simple.outOfRangeMonthly', { min: minLabel, max: maxLabel }),
       buttonLabel:
         startInvalid && !endInvalid
-          ? `Set start to ${startTargetLabel}`
+          ? tSimple('simple.setStartTo', { target: startTargetLabel })
           : !startInvalid && endInvalid
-            ? `Set target to ${endTargetLabel}`
-            : `Adjust to ${minLabel} – ${maxLabel}`,
+            ? tSimple('simple.setTargetTo', { target: endTargetLabel })
+            : tSimple('simple.adjustRange', { min: minLabel, max: maxLabel }),
       action: () => {
         if (startInvalid) {
           if (!Number.isInteger(year1.value) || ym1 < range.minYm) {
@@ -396,13 +405,13 @@ const outOfRangeInfo = computed(() => {
   const endTargetYear = !Number.isInteger(year2.value) || year2.value > range.max ? range.max : range.min
 
   return {
-    message: `Data for this selection is available from ${range.min} to ${range.max}.`,
+    message: tSimple('simple.outOfRangeYearly', { min: range.min, max: range.max }),
     buttonLabel:
       startInvalid && !endInvalid
-        ? `Set start to ${startTargetYear}`
+        ? tSimple('simple.setStartTo', { target: startTargetYear })
         : !startInvalid && endInvalid
-          ? `Set target to ${endTargetYear}`
-          : `Adjust to ${range.min} – ${range.max}`,
+          ? tSimple('simple.setTargetTo', { target: endTargetYear })
+          : tSimple('simple.adjustRange', { min: range.min, max: range.max }),
     action: () => {
       if (startInvalid) {
         year1.value = startTargetYear
@@ -425,9 +434,9 @@ const formatPartOptionLabel = (baseLabel: string, partValue: MalaysiaPart): stri
 
 const value2 = computed((): string => {
   if (isMonthlyActive.value) {
-    if (monthlyLoadState.loading && !monthlyLoadState.loaded) return 'Loading...'
-    if (monthlyLoadState.error && !monthlyLoadState.loaded) return 'Load Error'
-    if (!monthlyLoadState.loaded) return 'Loading...'
+    if (monthlyLoadState.loading && !monthlyLoadState.loaded) return tCommon('common.loadingEllipsis')
+    if (monthlyLoadState.error && !monthlyLoadState.loaded) return tCommon('common.loadError')
+    if (!monthlyLoadState.loaded) return tCommon('common.loadingEllipsis')
 
     const lookup = getMonthlyCPI(
       year1.value,
@@ -437,7 +446,7 @@ const value2 = computed((): string => {
       inflationType.value,
       part.value
     )
-    if (lookup.rate === undefined) return 'No Data'
+    if (lookup.rate === undefined) return tCommon('common.noData')
     const baseVal = Number.isFinite(value1.value) ? value1.value : 0
     return (baseVal * lookup.rate).toFixed(2)
   }
@@ -453,12 +462,15 @@ const value2 = computed((): string => {
 
     return (value1.value * inflationRate).toFixed(2)
   } catch (er) {
+    if (er === 'no-data') {
+      return tCommon('common.noData')
+    }
     if (typeof er === 'string') {
-      return er
+      return tCommon('common.error')
     }
 
     console.error(er)
-    return 'Error'
+    return tCommon('common.error')
   }
 })
 

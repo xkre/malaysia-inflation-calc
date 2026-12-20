@@ -7,7 +7,7 @@
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5">
       <div class="flex items-center gap-2">
         <span class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
-          Monthly Cart Price Progression
+          {{ tAdvanced('pchart.title') }}
         </span>
         <span class="text-xs text-gray-400 dark:text-gray-500 tabular-nums">
           {{ series[0].label }} – {{ series[series.length - 1].label }}
@@ -22,9 +22,9 @@
           RM {{ formatRm(activePoint.totalRm) }}
         </span>
         <span class="text-xs text-gray-500 dark:text-gray-400 tabular-nums">
-          ({{ activePoint.matchedCount }}/{{ activePoint.totalCount }} items<template
+          ({{ tAdvanced('pchart.itemsCount', { m: activePoint.matchedCount, t: activePoint.totalCount }) }}<template
             v-if="activePoint.estimatedCount > 0"
-          > · {{ activePoint.estimatedCount }} est.</template>)
+          >{{ tAdvanced('pchart.estCount', { n: activePoint.estimatedCount }) }}</template>)
         </span>
       </div>
     </div>
@@ -34,7 +34,7 @@
       v-if="series.length === 1"
       class="text-xs text-gray-500 dark:text-gray-400 py-5 text-center"
     >
-      Select two different months to view monthly cart price progression.
+      {{ tAdvanced('pchart.singleMonthFallback') }}
     </p>
 
     <!-- SVG Line Chart -->
@@ -44,7 +44,7 @@
         :viewBox="`0 0 ${SVG_WIDTH} ${SVG_HEIGHT}`"
         class="w-full h-auto select-none touch-pan-y overflow-visible"
         role="img"
-        :aria-label="`Monthly PriceCatcher cart value from ${series[0].label} to ${series[series.length - 1].label}`"
+        :aria-label="tAdvanced('pchart.svgAria', { from: series[0].label, to: series[series.length - 1].label })"
       >
         <defs>
           <linearGradient :id="gradientId" x1="0" y1="0" x2="0" y2="1">
@@ -163,6 +163,7 @@ let pcChartSeq = 0
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { tAdvanced } from '@/i18n/advanced'
 import { theme } from '@/state/themeState'
 import type { CartProgressionPoint } from '@/types/priceCatcher'
 

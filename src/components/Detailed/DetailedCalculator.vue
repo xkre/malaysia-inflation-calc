@@ -4,8 +4,8 @@
 
     <!-- Period Granularity Toggle -->
     <div class="flex items-center justify-between mb-6">
-      <span class="font-medium text-gray-700 dark:text-gray-300">Period Mode</span>
-      <div class="inline-flex rounded-md shadow-sm" role="group" aria-label="Period granularity">
+      <span class="font-medium text-gray-700 dark:text-gray-300">{{ tCommon('common.periodMode') }}</span>
+      <div class="inline-flex rounded-md shadow-sm" role="group" :aria-label="tCommon('common.periodGranularityAria')">
         <button
           type="button"
           @click="setGranularity('y')"
@@ -16,7 +16,7 @@
               : 'border-gray-300 bg-white text-gray-600 hover:border-blue-500 hover:bg-blue-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:border-blue-400 dark:hover:bg-blue-900/30'
           "
         >
-          Yearly (Avg)
+          {{ tCommon('common.yearlyAvg') }}
         </button>
         <button
           type="button"
@@ -28,7 +28,7 @@
               : 'border-gray-300 bg-white text-gray-600 hover:border-blue-500 hover:bg-blue-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:border-blue-400 dark:hover:bg-blue-900/30'
           "
         >
-          Monthly
+          {{ tCommon('common.monthly') }}
         </button>
       </div>
     </div>
@@ -36,7 +36,7 @@
     <!-- Value & Start Period Inputs -->
     <div class="flex flex-col md:flex-row md:space-x-7 space-y-7 md:space-y-0 mb-7">
       <div class="md:w-1/2">
-        <label for="detailed-value1" class="block font-medium text-gray-700 dark:text-gray-300">Value</label>
+        <label for="detailed-value1" class="block font-medium text-gray-700 dark:text-gray-300">{{ tCommon('common.value') }}</label>
         <div class="mt-2 flex rounded-md">
           <span class="inline-flex items-center rounded-l-md border border-r-0 border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-700/60 px-4 text-gray-700 dark:text-gray-200 font-medium">
             RM
@@ -53,10 +53,10 @@
       </div>
 
       <div class="md:w-1/2">
-        <label for="detailed-year1" class="block font-medium text-gray-700 dark:text-gray-300">In</label>
+        <label for="detailed-year1" class="block font-medium text-gray-700 dark:text-gray-300">{{ tCommon('common.in') }}</label>
         <div v-if="granularity === 'y'" class="mt-2 flex rounded-md">
           <span class="inline-flex items-center rounded-l-md border border-r-0 border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-700/60 px-4 text-gray-700 dark:text-gray-200 font-medium">
-            Year
+            {{ tCommon('common.year') }}
           </span>
           <input
             id="detailed-year1"
@@ -72,12 +72,12 @@
         <div v-else class="mt-2 flex rounded-md">
           <select
             v-model.number="month1"
-            aria-label="Start month"
+            :aria-label="tCommon('common.startMonthAria')"
             class="rounded-l-md border border-r-0 border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-700/60 pl-3 pr-8 text-gray-700 dark:text-gray-200 font-medium focus:border-blue-500 dark:focus:border-blue-400 focus:outline-none focus:ring-blue-500 dark:focus:ring-blue-400 h-12"
           >
             <option
-              v-for="(mLabel, idx) in MONTH_NAMES"
-              :key="mLabel"
+              v-for="(mLabel, idx) in monthNames"
+              :key="idx"
               :value="idx + 1"
               :disabled="idx + 1 > maxMonthForYear1"
             >
@@ -89,7 +89,7 @@
             v-model.lazy.number="year1"
             type="number"
             name="year1"
-            aria-label="Start year"
+            :aria-label="tCommon('common.startYearAria')"
             :min="activeMinYear"
             :max="meta.maxYear"
             class="block w-full flex-1 rounded-none rounded-r-md border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 dark:placeholder-gray-500 focus:border-blue-500 dark:focus:border-blue-400 focus:ring-blue-500 dark:focus:ring-blue-400 h-12"
@@ -116,7 +116,7 @@
 
     <!-- Result Card -->
     <div class="border border-gray-300 dark:border-gray-700 dark:bg-gray-800/50 p-4 text-center rounded-t-md space-y-4">
-      <p class="text-blue-500 dark:text-blue-400 text-sm font-bold uppercase tracking-wider">is equivalent to</p>
+      <p class="text-blue-500 dark:text-blue-400 text-sm font-bold uppercase tracking-wider">{{ tCommon('common.isEquivalentTo') }}</p>
       <div class="flex justify-center items-baseline space-x-1 dark:text-white">
         <p v-if="!isLoadingMonthly && !hasMonthlyError">RM</p>
         <h2
@@ -132,21 +132,21 @@
           @click="retryMonthlyLoad"
           class="text-sm text-blue-600 dark:text-blue-400 hover:underline font-medium"
         >
-          Retry loading monthly data
+          {{ tCommon('common.retryMonthly') }}
         </button>
       </div>
 
       <div class="flex flex-wrap gap-2 justify-center items-center">
-        <p class="text-blue-500 dark:text-blue-400 text-sm font-bold uppercase tracking-wider">in</p>
+        <p class="text-blue-500 dark:text-blue-400 text-sm font-bold uppercase tracking-wider">{{ tCommon('common.inTarget') }}</p>
         <select
           v-if="granularity === 'm'"
           v-model.number="month2"
-          aria-label="Target month"
+          :aria-label="tCommon('common.targetMonthAria')"
           class="border border-gray-300 dark:border-gray-700 rounded-md py-1 pl-2.5 pr-7 text-sm font-medium text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800 focus:border-blue-500 dark:focus:border-blue-400 focus:outline-none focus:ring-blue-500 dark:focus:ring-blue-400"
         >
           <option
-            v-for="(mLabel, idx) in MONTH_NAMES"
-            :key="mLabel"
+            v-for="(mLabel, idx) in monthNames"
+            :key="idx"
             :value="idx + 1"
             :disabled="idx + 1 > maxMonthForYear2"
           >
@@ -156,7 +156,7 @@
         <input
           v-model.lazy.number="year2"
           type="number"
-          aria-label="Target year"
+          :aria-label="tCommon('common.targetYearAria')"
           :min="activeMinYear"
           :max="meta.maxYear"
           class="border-none p-0 w-20 text-center bg-transparent dark:bg-transparent text-gray-900 dark:text-gray-100 focus:ring-0"
@@ -165,7 +165,7 @@
           v-if="granularity === 'y' && year2 === meta.ytdYear && meta.ytdMonths < 12"
           class="text-xs text-gray-500 dark:text-gray-400"
         >
-          (Jan–{{ MONTH_NAMES[meta.ytdMonths - 1] }} YTD)
+          {{ tCommon('common.ytdSuffix', { month: monthNames[meta.ytdMonths - 1] ?? '' }) }}
         </span>
       </div>
     </div>
@@ -176,8 +176,11 @@
 import { computed, watch } from 'vue'
 import McoicopPicker from './McoicopPicker.vue'
 import { detailedCalculatorState } from '@/state/detailedCalculatorState'
+import { locale } from '@/state/localeState'
+import { getMonthNames, pickCategoryText } from '@/i18n'
+import { tCommon } from '@/i18n/common'
+import { tDetailed } from '@/i18n/detailed'
 import {
-  MONTH_NAMES,
   formatYearMonth,
   formatYearMonthLabel,
   getAnnualCPI,
@@ -198,6 +201,7 @@ const { granularity, selectedCode, year1, month1, year2, month2, value1 } =
   detailedCalculatorState
 
 const meta = getAnnualMeta()
+const monthNames = computed(() => getMonthNames(locale.value))
 
 const activeNode = computed(() => getNodeByCode(selectedCode.value))
 const activeMinYear = computed(() => activeNode.value?.minYear ?? meta.minYear)
@@ -259,9 +263,9 @@ const cpiLookup = computed(() => {
 })
 
 const displayValue2 = computed(() => {
-  if (isLoadingMonthly.value) return 'Loading...'
-  if (hasMonthlyError.value) return 'Failed to load monthly data'
-  if (cpiLookup.value.rate === undefined) return 'No Data'
+  if (isLoadingMonthly.value) return tCommon('common.loadingEllipsis')
+  if (hasMonthlyError.value) return tCommon('common.failedLoadMonthly')
+  if (cpiLookup.value.rate === undefined) return tCommon('common.noData')
 
   const base = Number.isFinite(value1.value) ? value1.value : 0
   return (base * cpiLookup.value.rate).toFixed(2)
@@ -273,6 +277,8 @@ const outOfRangeInfo = computed(() => {
   if (isLoadingMonthly.value || hasMonthlyError.value) return null
   if (cpiLookup.value.rate !== undefined) return null
 
+  const nodeName = pickCategoryText(node, locale.value).primary
+
   if (granularity.value === 'y') {
     const p1Invalid = !Number.isInteger(year1.value) || year1.value < node.minYear || year1.value > node.maxYear
     const p2Invalid = !Number.isInteger(year2.value) || year2.value < node.minYear || year2.value > node.maxYear
@@ -281,8 +287,12 @@ const outOfRangeInfo = computed(() => {
     if (p1Invalid && !p2Invalid) {
       const targetYear = !Number.isInteger(year1.value) || year1.value < node.minYear ? node.minYear : node.maxYear
       return {
-        message: `Data for ${node.descEn} (${node.code}) is available for ${rangeStr}.`,
-        buttonLabel: `Set start to ${targetYear}`,
+        message: tDetailed('detailed.outOfRangeYearly', {
+          name: nodeName,
+          code: node.code,
+          range: rangeStr,
+        }),
+        buttonLabel: tDetailed('detailed.setStartTo', { target: targetYear }),
         action: () => {
           year1.value = targetYear
         },
@@ -290,8 +300,12 @@ const outOfRangeInfo = computed(() => {
     }
 
     return {
-      message: `Data for ${node.descEn} (${node.code}) is available for ${rangeStr}.`,
-      buttonLabel: 'Clamp to available range',
+      message: tDetailed('detailed.outOfRangeYearly', {
+        name: nodeName,
+        code: node.code,
+        range: rangeStr,
+      }),
+      buttonLabel: tDetailed('detailed.clampRange'),
       action: () => {
         if (!Number.isInteger(year1.value) || year1.value < node.minYear) year1.value = node.minYear
         else if (year1.value > node.maxYear) year1.value = node.maxYear
@@ -308,15 +322,19 @@ const outOfRangeInfo = computed(() => {
   const ym2 = Number.isInteger(year2.value) ? formatYearMonth(year2.value, month2.value) : ''
   const p1Invalid = !ym1 || ym1 < node.minMonth || ym1 > node.maxMonth
   const p2Invalid = !ym2 || ym2 < node.minMonth || ym2 > node.maxMonth
-  const rangeStr = `${formatYearMonthLabel(node.minMonth)} – ${formatYearMonthLabel(node.maxMonth)}`
+  const rangeStr = `${formatYearMonthLabel(node.minMonth, locale.value)} – ${formatYearMonthLabel(node.maxMonth, locale.value)}`
 
   if (p1Invalid && !p2Invalid) {
     const useMin = !ym1 || ym1 < node.minMonth
     const target = useMin ? minParsed : maxParsed
-    const targetLabel = formatYearMonthLabel(useMin ? node.minMonth : node.maxMonth)
+    const targetLabel = formatYearMonthLabel(useMin ? node.minMonth : node.maxMonth, locale.value)
     return {
-      message: `Data for ${node.descEn} (${node.code}) is available from ${rangeStr}.`,
-      buttonLabel: `Set start to ${targetLabel}`,
+      message: tDetailed('detailed.outOfRangeMonthly', {
+        name: nodeName,
+        code: node.code,
+        range: rangeStr,
+      }),
+      buttonLabel: tDetailed('detailed.setStartTo', { target: targetLabel }),
       action: () => {
         year1.value = target.year
         month1.value = target.month
@@ -325,8 +343,12 @@ const outOfRangeInfo = computed(() => {
   }
 
   return {
-    message: `Data for ${node.descEn} (${node.code}) is available from ${rangeStr}.`,
-    buttonLabel: 'Clamp to available range',
+    message: tDetailed('detailed.outOfRangeMonthly', {
+      name: nodeName,
+      code: node.code,
+      range: rangeStr,
+    }),
+    buttonLabel: tDetailed('detailed.clampRange'),
     action: () => {
       if (!ym1 || ym1 < node.minMonth) {
         year1.value = minParsed.year

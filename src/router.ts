@@ -1,6 +1,8 @@
+import { watch } from 'vue'
 import { createRouter, createWebHistory } from 'vue-router'
 import SimpleCalculatorView from './views/SimpleCalculatorView.vue'
-import { ROUTE_SEO } from './seo/routeSeoContent'
+import { buildSeoSchemas, getRouteSeoConfig, ROUTE_SEO } from './seo/routeSeoContent'
+import { locale, type Locale } from './state/localeState'
 
 declare module 'vue-router' {
   interface RouteMeta {
@@ -63,22 +65,57 @@ const setMetaTag = (selector: string, content: string) => {
   }
 }
 
-router.afterEach((to) => {
-  const title = (to.meta.title as string) || DEFAULT_SEO.title
-  const description = (to.meta.description as string) || DEFAULT_SEO.description
-  const canonical = (to.meta.canonical as string) || DEFAULT_SEO.canonical
+export const applyRouteSeoMeta = (routeName: unknown, currentLocale: Locale = locale.value) => {
+  const seo = getRouteSeoConfig(routeName, currentLocale)
 
-  document.title = title
-  setMetaTag('meta[name="description"]', description)
-  setMetaTag('meta[itemprop="description"]', description)
-  setMetaTag('meta[property="og:title"]', title)
-  setMetaTag('meta[property="og:description"]', description)
-  setMetaTag('meta[property="og:url"]', canonical)
-  setMetaTag('meta[name="twitter:title"]', title)
-  setMetaTag('meta[name="twitter:description"]', description)
+  document.title = seo.title
+  setMetaTag('meta[name="description"]', seo.description)
+  setMetaTag('meta[itemprop="name"]', seo.appName)
+  setMetaTag('meta[itemprop="description"]', seo.description)
+  setMetaTag('meta[property="og:title"]', seo.title)
+  setMetaTag('meta[property="og:description"]', seo.description)
+  setMetaTag('meta[property="og:url"]', seo.url)
+  setMetaTag('meta[property="og:locale"]', currentLocale === 'ms' ? 'ms_MY' : 'en_MY')
+  setMetaTag('meta[property="og:locale:alternate"]', currentLocale === 'ms' ? 'en_MY' : 'ms_MY')
+  setMetaTag(
+    'meta[property="og:site_name"]',
+    currentLocale === 'ms' ? 'Kalkulator Inflasi Malaysia' : 'Malaysia Inflation Calculator'
+  )
+  setMetaTag(
+    'meta[property="og:image:alt"]',
+    currentLocale === 'ms'
+      ? 'Logo Kalkulator Inflasi Malaysia'
+      : 'Malaysia Inflation Calculator logo'
+  )
+  setMetaTag('meta[name="twitter:title"]', seo.title)
+  setMetaTag('meta[name="twitter:description"]', seo.description)
 
   const canonicalLink = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')
   if (canonicalLink) {
-    canonicalLink.setAttribute('href', canonical)
+    canonicalLink.setAttribute('href', seo.url)
   }
+
+  const isNoIndex = Boolean(
+    document.querySelector('meta[name="robots"][content*="noindex"]')
+  )
+  document.head
+    .querySelectorAll('script[type="application/ld+json"][data-seo-jsonld]')
+    .forEach((node) => node.remove())
+  if (!isNoIndex) {
+    for (const schema of buildSeoSchemas(seo, currentLocale)) {
+      const script = document.createElement('script')
+      script.type = 'application/ld+json'
+      script.setAttribute('data-seo-jsonld', '')
+      script.textContent = JSON.stringify(schema)
+      document.head.appendChild(script)
+    }
+  }
+}
+
+router.afterEach((to) => {
+  applyRouteSeoMeta(to.name, locale.value)
+})
+
+watch(locale, (nextLocale) => {
+  applyRouteSeoMeta(router.currentRoute.value.name, nextLocale)
 })

@@ -1,4 +1,6 @@
 import { ref } from 'vue'
+import { formatPeriodShort, formatTickMonth, MONTH_NAMES_BY_LOCALE, pickCategoryText } from '@/i18n'
+import { locale, type Locale } from '@/state/localeState'
 import mcoicopTreeJson from '@/assets/data/detailed/mcoicopTree.json'
 import cpiDetailedAnnualJson from '@/assets/data/detailed/cpiDetailedAnnual.json'
 import type { ChartPoint } from '@/types/chart'
@@ -17,20 +19,7 @@ import type {
 const treeData = mcoicopTreeJson as unknown as McoicopTreeData
 const annualDataset = cpiDetailedAnnualJson as unknown as DetailedCpiAnnualDataset
 
-export const MONTH_NAMES = [
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'May',
-  'Jun',
-  'Jul',
-  'Aug',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Dec',
-] as const
+export const MONTH_NAMES = MONTH_NAMES_BY_LOCALE.en
 
 export const LEVEL_LABELS: Record<McoicopLevel, string> = {
   3: 'Group · 3D',
@@ -160,14 +149,17 @@ export const parseYearMonth = (ym: string): { year: number; month: number } => {
   }
 }
 
-export const formatMonthLabel = (year: number, month: number): string => {
-  const name = MONTH_NAMES[month - 1] ?? String(month)
-  return `${name} ${year}`
+export const formatMonthLabel = (
+  year: number,
+  month: number,
+  loc: Locale = locale.value
+): string => {
+  return formatPeriodShort(year, month, loc)
 }
 
-export const formatYearMonthLabel = (ym: string): string => {
+export const formatYearMonthLabel = (ym: string, loc: Locale = locale.value): string => {
   const { year, month } = parseYearMonth(ym)
-  return formatMonthLabel(year, month)
+  return formatMonthLabel(year, month, loc)
 }
 
 export const getBreadcrumb = (code: string): McoicopBreadcrumb | null => {
@@ -196,25 +188,34 @@ export const getBreadcrumb = (code: string): McoicopBreadcrumb | null => {
 }
 
 export const getParentBenchmarkCode = (
-  code: string
+  code: string,
+  loc: Locale = locale.value
 ): { code: string; label: string; isOverall: boolean } => {
   const node = nodeMap.get(code)
   if (node) {
     if (node.digits === 5 && node.classCode) {
       const parentClass = nodeMap.get(node.classCode)
       if (parentClass) {
+        const name = pickCategoryText(parentClass, loc).primary
         return {
           code: parentClass.code,
-          label: `${parentClass.descEn} (Class ${parentClass.code})`,
+          label:
+            loc === 'ms'
+              ? `${name} (Kelas ${parentClass.code})`
+              : `${name} (Class ${parentClass.code})`,
           isOverall: false,
         }
       }
     } else if (node.digits === 4) {
       const parentGroup = nodeMap.get(node.group)
       if (parentGroup) {
+        const name = pickCategoryText(parentGroup, loc).primary
         return {
           code: parentGroup.code,
-          label: `${parentGroup.descEn} (Group ${parentGroup.code})`,
+          label:
+            loc === 'ms'
+              ? `${name} (Kumpulan ${parentGroup.code})`
+              : `${name} (Group ${parentGroup.code})`,
           isOverall: false,
         }
       }
@@ -223,7 +224,7 @@ export const getParentBenchmarkCode = (
 
   return {
     code: 'overall',
-    label: 'Overall CPI (Malaysia)',
+    label: loc === 'ms' ? 'IHP Keseluruhan (Malaysia)' : 'Overall CPI (Malaysia)',
     isOverall: true,
   }
 }
@@ -231,7 +232,8 @@ export const getParentBenchmarkCode = (
 export const searchMcoicop = (
   query: string,
   levelFilter: McoicopLevel | 'all' = 'all',
-  limit = 40
+  limit = 40,
+  loc: Locale = locale.value
 ): McoicopNode[] => {
   const trimmed = query.trim().toLowerCase()
   const pool =
@@ -250,6 +252,8 @@ export const searchMcoicop = (
     const codeLower = node.code.toLowerCase()
     const enLower = node.descEn.toLowerCase()
     const bmLower = node.descBm.toLowerCase()
+    const primaryLower = loc === 'ms' ? bmLower : enLower
+    const secondaryLower = loc === 'ms' ? enLower : bmLower
 
     const matchesAll = tokens.every(
       (tok) => codeLower.includes(tok) || enLower.includes(tok) || bmLower.includes(tok)
@@ -261,11 +265,11 @@ export const searchMcoicop = (
       rank = 0
     } else if (codeLower.startsWith(trimmed)) {
       rank = 1
-    } else if (enLower.startsWith(trimmed) || bmLower.startsWith(trimmed)) {
+    } else if (primaryLower.startsWith(trimmed) || secondaryLower.startsWith(trimmed)) {
       rank = 2
-    } else if (enLower.includes(trimmed)) {
+    } else if (primaryLower.includes(trimmed)) {
       rank = 3
-    } else if (bmLower.includes(trimmed)) {
+    } else if (secondaryLower.includes(trimmed)) {
       rank = 4
     }
 
@@ -397,7 +401,8 @@ export const getDetailedMonthlySeries = (
   ym1: string,
   ym2: string,
   value1: number,
-  code: string
+  code: string,
+  loc: Locale = locale.value
 ): ChartPoint[] => {
   if (!monthlyLoaded.value || !monthlyDataset || !monthlyDateIndexMap) {
     return []
@@ -434,8 +439,8 @@ export const getDetailedMonthlySeries = (
     const { year, month } = parseYearMonth(ym)
     points.push({
       key: ym,
-      label: formatMonthLabel(year, month),
-      tickLabel: `${MONTH_NAMES[month - 1]} '${String(year).slice(-2)}`,
+      label: formatMonthLabel(year, month, loc),
+      tickLabel: formatTickMonth(year, month, loc),
       value: baseVal * (val / endpoints.cpi1),
       metric: val,
     })
