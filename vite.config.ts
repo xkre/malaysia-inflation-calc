@@ -40,7 +40,7 @@ const buildBenchmarkRowsHtml = (): string => {
                   <td class="py-2 pr-3 font-medium text-gray-900 dark:text-gray-100">${yr}</td>
                   <td class="py-2 pr-3 tabular-nums">RM ${equivalent}</td>
                   <td class="py-2 pr-3 tabular-nums text-gray-600 dark:text-gray-400">+${changePct}%</td>
-                  <td class="py-2 text-right"><a href="/?v1=100&amp;y1=${yr}&amp;y2=${latestYear}&amp;i=total&amp;p=1" class="text-blue-600 dark:text-blue-400 hover:underline font-medium">Calculate</a></td>
+                  <td class="py-2 text-right"><a href="/?v1=100&amp;y1=${yr}&amp;y2=${latestYear}&amp;i=total&amp;p=3" class="text-blue-600 dark:text-blue-400 hover:underline font-medium">Calculate</a></td>
                 </tr>`
     })
     .join('\n')
@@ -122,7 +122,7 @@ const buildPrerenderedBodyHtml = (seo: RouteSeoConfig): string => {
       <header class="border-b border-gray-300 dark:border-gray-700 py-3.5 flex items-center mb-14">
         <div class="container mx-auto px-4 xl:px-0 flex justify-between items-center">
           <a href="/" class="flex space-x-4 items-center">
-            <img src="/logo.png" width="28" height="28" alt="Malaysia Inflation Calculator" />
+            <img src="/logo.svg" width="28" height="28" alt="Malaysia Inflation Calculator" />
           </a>
           <a href="https://github.com/xkre/malaysia-inflation-calc" target="_blank" rel="noopener noreferrer" class="text-sm text-gray-700 dark:text-gray-300 hover:underline">GitHub</a>
         </div>
@@ -170,6 +170,9 @@ const buildPrerenderedBodyHtml = (seo: RouteSeoConfig): string => {
           <p class="text-sm font-semibold dark:text-gray-200">Data sources:</p>
           <p class="text-sm mt-2 text-gray-600 dark:text-gray-400">
             Official Consumer Price Index (CPI / IHP) and PriceCatcher datasets published by the Department of Statistics Malaysia (DOSM / OpenDOSM) and KPDN, alongside World Bank historical inflation and The Economist Big Mac Index.
+          </p>
+          <p class="text-xs mt-3 text-gray-500 dark:text-gray-400">
+            Machine-readable documentation for AI agents &amp; crawlers: <a href="/agent.md" class="underline text-blue-600 dark:text-blue-400">/agent.md</a>
           </p>
         </div>
       </footer>
@@ -286,7 +289,8 @@ export default defineConfig({
       registerType: 'prompt',
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
-        globIgnores: ['404.html', 'detailed.html', 'advanced.html', 'detailed/**', 'advanced/**', 'data/pricecatcher/**'],
+        globIgnores: ['404.html', 'detailed.html', 'advanced.html', 'detailed/**', 'advanced/**', 'data/pricecatcher/**', 'og-card.png'],
+        navigateFallbackDenylist: [/^\/agent\.md$/, /^\/robots\.txt$/, /^\/sitemap\.xml$/, /^\/data\//],
         cleanupOutdatedCaches: true,
       },
       manifest: {
@@ -313,6 +317,11 @@ export default defineConfig({
             src: 'icon-192x192.png',
             sizes: '192x192',
             type: 'image/png',
+          },
+          {
+            src: 'logo.svg',
+            sizes: 'any',
+            type: 'image/svg+xml',
           },
         ]
       }

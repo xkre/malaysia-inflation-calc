@@ -103,6 +103,10 @@
             href="https://view.officeapps.live.com/op/view.aspx?src=https%3A%2F%2Finflation-calc.xkre.me%2Fdata%2FCpiDataset.xlsx" class="underline text-blue-600 dark:text-blue-400">{{ tCommon('source.xlsxLink') }}</a>
           {{ tCommon('source.xlsxDesc') }}
         </li>
+        <li>
+          <a href="/agent.md" type="text/markdown" class="underline text-blue-600 dark:text-blue-400">{{ tCommon('source.agentLink') }}</a>
+          {{ tCommon('source.agentDesc') }}
+        </li>
       </ul>
       <p class="text-sm mt-3 text-gray-500 dark:text-gray-400">{{ tCommon('source.note') }}</p>
       <p class="text-sm mt-1 text-gray-500 dark:text-gray-400">{{ tCommon('source.disclaimer') }}</p>
