@@ -111,7 +111,7 @@ export const ROUTE_SEO_BY_LOCALE: Record<SeoLocale, Record<SeoRouteKey, RouteSeo
         {
           question: 'What are 3-digit, 4-digit, and 5-digit MCOICOP categories?',
           answer:
-            'MCOICOP (Malaysia Classification of Individual Consumption According to Purpose) organizes the national CPI basket into nested tiers: 2-digit Divisions (13 broad categories), 3-digit Groups (47 sub-groups such as Food or Electricity & Gas), 4-digit Classes (101 mid-level categories), and 5-digit Subclasses (181 specific item groups such as Rice, Fresh Meat, or Outpatient Services).',
+            'MCOICOP (Malaysia Classification of Individual Consumption According to Purpose) organizes the national CPI basket into nested tiers: 2-digit Divisions (13 broad categories), 3-digit Groups (47 sub-groups such as Food at home or Electricity, gas & fuel), 4-digit Classes (101 mid-level categories), and 5-digit Subclasses (181 specific item groups such as Cereals, Bread & bakery products, or Other outpatient dental services).',
         },
         {
           question: 'Why do some MCOICOP subclasses only start after 2010?',
@@ -256,7 +256,7 @@ export const ROUTE_SEO_BY_LOCALE: Record<SeoLocale, Record<SeoRouteKey, RouteSeo
         {
           question: 'Apakah kategori MCOICOP 3-digit, 4-digit, dan 5-digit?',
           answer:
-            'MCOICOP (Malaysia Classification of Individual Consumption According to Purpose) menyusun bakul IHP kebangsaan kepada peringkat bertingkat: Bahagian 2-digit (13 kategori umum), Kumpulan 3-digit (47 subkumpulan seperti Makanan atau Elektrik & Gas), Kelas 4-digit (101 kategori pertengahan), dan Subkelas 5-digit (181 kumpulan barangan khusus seperti Beras, Daging Segar, atau Perkhidmatan Pesakit Luar).',
+            'MCOICOP (Malaysia Classification of Individual Consumption According to Purpose) menyusun bakul IHP kebangsaan kepada peringkat bertingkat: Bahagian 2-digit (13 kategori umum), Kumpulan 3-digit (47 subkumpulan seperti Makanan di rumah atau Elektrik, gas & bahan api), Kelas 4-digit (101 kategori pertengahan), dan Subkelas 5-digit (181 kumpulan barangan khusus seperti Bijirin, Roti & produk bakeri, atau Perkhidmatan pergigian pesakit luar yang lain).',
         },
         {
           question: 'Mengapakah sesetengah subkelas MCOICOP hanya bermula selepas 2010?',
@@ -340,6 +340,8 @@ export const buildSeoSchemas = (
   loc: SeoLocale = 'en'
 ): Record<string, unknown>[] => {
   const iconUrl = `${SITE_ORIGIN}/icon-192x192.png`
+  const ogCardUrl = `${SITE_ORIGIN}/og-card.png`
+  const agentGuideUrl = `${SITE_ORIGIN}/agent.md`
   const isMs = loc === 'ms'
   const orgName = isMs ? 'Kalkulator Inflasi Malaysia' : 'Malaysia Inflation Calculator'
   const altSiteNames = isMs
@@ -372,12 +374,20 @@ export const buildSeoSchemas = (
     name: seo.appName,
     ...(seo.appAlternateName ? { alternateName: seo.appAlternateName } : {}),
     url: seo.url,
-    image: iconUrl,
+    image: ogCardUrl,
     description: seo.description,
     applicationCategory: 'FinanceApplication',
     operatingSystem: 'All',
     inLanguage: isMs ? 'ms-MY' : 'en-MY',
     isAccessibleForFree: true,
+    softwareHelp: {
+      '@type': 'CreativeWork',
+      name: isMs
+        ? 'Panduan Ejen AI & Dokumentasi Data (agent.md)'
+        : 'AI Agent Guide & Data Documentation (agent.md)',
+      url: agentGuideUrl,
+      encodingFormat: 'text/markdown',
+    },
     offers: {
       '@type': 'Offer',
       price: '0',

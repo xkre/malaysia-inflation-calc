@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
 
+# AI Agent Guide: https://inflation-calc.xkre.me/agent.md
 Sitemap: https://inflation-calc.xkre.me/sitemap.xml

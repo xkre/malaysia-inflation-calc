@@ -81,12 +81,12 @@ export const applyRouteSeoMeta = (routeName: unknown, currentLocale: Locale = lo
     'meta[property="og:site_name"]',
     currentLocale === 'ms' ? 'Kalkulator Inflasi Malaysia' : 'Malaysia Inflation Calculator'
   )
-  setMetaTag(
-    'meta[property="og:image:alt"]',
+  const ogImageAlt =
     currentLocale === 'ms'
-      ? 'Logo Kalkulator Inflasi Malaysia'
-      : 'Malaysia Inflation Calculator logo'
-  )
+      ? 'Kad pratonton Kalkulator Inflasi Malaysia (1960–2026) memaparkan kuasa beli MYR dan carta perkembangan IHP DOSM'
+      : 'Malaysia Inflation Calculator (1960–2026) preview card showing MYR purchasing power and DOSM CPI progression chart'
+  setMetaTag('meta[property="og:image:alt"]', ogImageAlt)
+  setMetaTag('meta[name="twitter:image:alt"]', ogImageAlt)
   setMetaTag('meta[name="twitter:title"]', seo.title)
   setMetaTag('meta[name="twitter:description"]', seo.description)
 

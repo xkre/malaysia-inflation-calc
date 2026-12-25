@@ -1,0 +1,178 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Malaysia Inflation Calculator logo">
+  <defs>
+    <!-- Upper calculator housing (original dark charcoal) -->
+    <linearGradient id="topHousingGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4A4B4F" />
+      <stop offset="100%" stop-color="#38393D" />
+    </linearGradient>
+
+    <!-- Lower calculator body (original warm golden amber) -->
+    <linearGradient id="bottomBodyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F8BF3D" />
+      <stop offset="55%" stop-color="#F2AE28" />
+      <stop offset="100%" stop-color="#E59819" />
+    </linearGradient>
+
+    <!-- Subtle outer rim so charcoal top stays crisp on dark backgrounds -->
+    <linearGradient id="bodyRim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.28" />
+      <stop offset="48%" stop-color="#FFFFFF" stop-opacity="0.10" />
+      <stop offset="100%" stop-color="#8A5208" stop-opacity="0.22" />
+    </linearGradient>
+
+    <!-- Display screen (original warm cream / ivory LCD) -->
+    <linearGradient id="screenGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F5E7DA" />
+      <stop offset="16%" stop-color="#FCF3EB" />
+      <stop offset="100%" stop-color="#F7EADE" />
+    </linearGradient>
+
+    <!-- Rising CPI index bar gradient (warm golden amber) -->
+    <linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F0A522" stop-opacity="0.62" />
+      <stop offset="100%" stop-color="#F6C355" stop-opacity="0.18" />
+    </linearGradient>
+
+    <!-- Highlighted latest CPI bar -->
+    <linearGradient id="barHighlightGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E99416" stop-opacity="0.82" />
+      <stop offset="100%" stop-color="#F5BA42" stop-opacity="0.28" />
+    </linearGradient>
+
+    <!-- Soft coral area wash behind bars -->
+    <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F45D7E" stop-opacity="0.24" />
+      <stop offset="72%" stop-color="#F45D7E" stop-opacity="0.05" />
+      <stop offset="100%" stop-color="#F45D7E" stop-opacity="0" />
+    </linearGradient>
+
+    <!-- Index progression line stroke (original coral-pink accent) -->
+    <linearGradient id="lineGrad" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#E04368" />
+      <stop offset="55%" stop-color="#F45B7D" />
+      <stop offset="100%" stop-color="#FF7492" />
+    </linearGradient>
+
+    <!-- Keypad cream buttons -->
+    <linearGradient id="keyCream" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFDFB" />
+      <stop offset="100%" stop-color="#F7EDE4" />
+    </linearGradient>
+
+    <!-- Coral-pink equals key -->
+    <linearGradient id="keyCoral" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FF7A97" />
+      <stop offset="55%" stop-color="#F65D7F" />
+      <stop offset="100%" stop-color="#E3466A" />
+    </linearGradient>
+
+    <clipPath id="bodyClip">
+      <rect x="52" y="20" width="408" height="472" rx="74" />
+    </clipPath>
+
+    <clipPath id="screenClip">
+      <rect x="86" y="54" width="340" height="186" rx="30" />
+    </clipPath>
+  </defs>
+
+  <!-- Two-tone calculator body clipped cleanly to rounded silhouette -->
+  <g clip-path="url(#bodyClip)">
+    <!-- Upper charcoal housing -->
+    <rect x="52" y="20" width="408" height="250" fill="url(#topHousingGrad)" />
+    <!-- Lower golden-amber housing -->
+    <rect x="52" y="268" width="408" height="224" fill="url(#bottomBodyGrad)" />
+    <!-- Subtle seam highlight at top of yellow section -->
+    <rect x="52" y="268" width="408" height="4" fill="#FFE08A" fill-opacity="0.35" />
+  </g>
+
+  <!-- Subtle outer rim for contrast in both light and dark modes -->
+  <rect x="53.5" y="21.5" width="405" height="469" rx="72.5" fill="none" stroke="url(#bodyRim)" stroke-width="2.5" />
+
+  <!-- Display screen background -->
+  <rect x="86" y="54" width="340" height="186" rx="30" fill="url(#screenGrad)" />
+
+  <!-- Index progression graphs clipped inside display screen -->
+  <g clip-path="url(#screenClip)">
+    <!-- Subtle horizontal chart gridlines -->
+    <g stroke="#B89E8A" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="8 8">
+      <line x1="96" y1="102" x2="416" y2="102" />
+      <line x1="96" y1="146" x2="416" y2="146" />
+      <line x1="96" y1="190" x2="416" y2="190" />
+    </g>
+
+    <!-- Soft coral area wash behind bars -->
+    <path
+      d="M 131 190 L 190 174 L 249 144 L 308 126 L 367 86 L 367 244 L 131 244 Z"
+      fill="url(#areaGrad)"
+    />
+
+    <!-- Rising CPI index bar columns (centers: 131, 190, 249, 308, 367) -->
+    <rect x="112" y="206" width="38" height="42" rx="9" fill="url(#barGrad)" />
+    <rect x="171" y="190" width="38" height="58" rx="9" fill="url(#barGrad)" />
+    <rect x="230" y="162" width="38" height="86" rx="9" fill="url(#barGrad)" />
+    <rect x="289" y="144" width="38" height="104" rx="9" fill="url(#barGrad)" />
+    <rect x="348" y="110" width="38" height="138" rx="9" fill="url(#barHighlightGrad)" />
+
+    <!-- Ascending index progression line graph -->
+    <path
+      d="M 131 190 L 190 174 L 249 144 L 308 126 L 367 86"
+      fill="none"
+      stroke="url(#lineGrad)"
+      stroke-width="13"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+
+    <!-- Index progression nodes aligned above each bar -->
+    <circle cx="131" cy="190" r="6" fill="#FCF3EB" stroke="#E04368" stroke-width="4.2" />
+    <circle cx="190" cy="174" r="6" fill="#FCF3EB" stroke="#EA4D71" stroke-width="4.2" />
+    <circle cx="249" cy="144" r="6" fill="#FCF3EB" stroke="#F45B7D" stroke-width="4.2" />
+    <circle cx="308" cy="126" r="6" fill="#FCF3EB" stroke="#FA6686" stroke-width="4.2" />
+
+    <!-- Latest index highlight endpoint with soft coral halo -->
+    <circle cx="367" cy="86" r="23" fill="#F45B7D" fill-opacity="0.22" />
+    <circle cx="367" cy="86" r="12.5" fill="#F45B7D" />
+    <circle cx="367" cy="86" r="5" fill="#FFFDFB" />
+  </g>
+
+  <!-- Display screen crisp inset border -->
+  <rect x="86" y="54" width="340" height="186" rx="30" fill="none" stroke="#2B2C2F" stroke-opacity="0.55" stroke-width="3" />
+
+  <!-- Keypad subtle warm tactile shadows -->
+  <g fill="#C67B10" fill-opacity="0.55">
+    <!-- Row 1 -->
+    <rect x="86" y="297" width="100" height="44" rx="18" />
+    <rect x="206" y="297" width="100" height="44" rx="18" />
+    <rect x="326" y="297" width="100" height="44" rx="18" />
+    <!-- Row 2 (Cols 1-2) -->
+    <rect x="86" y="358" width="100" height="44" rx="18" />
+    <rect x="206" y="358" width="100" height="44" rx="18" />
+    <!-- Row 3 (Cols 1-2) -->
+    <rect x="86" y="419" width="100" height="44" rx="18" />
+    <rect x="206" y="419" width="100" height="44" rx="18" />
+    <!-- Tall equals key (Col 3, Rows 2-3) -->
+    <rect x="326" y="358" width="100" height="105" rx="20" />
+  </g>
+
+  <!-- Standard cream keypad buttons -->
+  <g fill="url(#keyCream)">
+    <!-- Row 1 -->
+    <rect x="86" y="291" width="100" height="44" rx="18" />
+    <rect x="206" y="291" width="100" height="44" rx="18" />
+    <rect x="326" y="291" width="100" height="44" rx="18" />
+    <!-- Row 2 -->
+    <rect x="86" y="352" width="100" height="44" rx="18" />
+    <rect x="206" y="352" width="100" height="44" rx="18" />
+    <!-- Row 3 -->
+    <rect x="86" y="413" width="100" height="44" rx="18" />
+    <rect x="206" y="413" width="100" height="44" rx="18" />
+  </g>
+
+  <!-- Tall coral-pink equals key -->
+  <rect x="326" y="352" width="100" height="105" rx="20" fill="url(#keyCoral)" />
+  <!-- Crisp warm-white equals bars -->
+  <g fill="#FFFDFB" fill-opacity="0.95">
+    <rect x="354" y="390" width="44" height="9.5" rx="4.75" />
+    <rect x="354" y="409.5" width="44" height="9.5" rx="4.75" />
+  </g>
+</svg>

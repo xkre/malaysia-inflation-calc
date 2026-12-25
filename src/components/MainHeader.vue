@@ -2,7 +2,7 @@
   <header class="border-b border-gray-300 dark:border-gray-700 py-3.5 flex items-center mb-14">
     <div class="container mx-auto px-4 xl:px-0 flex justify-between items-center">
       <div class="flex space-x-4 items-center">
-        <img src="/logo.png" width="28" height="28" :alt="tCommon('header.appAlt')">
+        <img src="/logo.svg" width="28" height="28" :alt="tCommon('header.appAlt')">
         <!-- WIP: commented as when the page about, tnc and policy are ready, this will be visible -->
         <!-- <p class="text-xl hidden md:inline-block">{{ tCommon('header.appAlt') }}</p> -->
       </div>

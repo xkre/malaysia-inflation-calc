@@ -118,6 +118,9 @@ const en = {
   'source.xlsxLink': 'Downloadable CpiDataset.xlsx',
   'source.xlsxDesc':
     '— Compiled 16-sheet Excel workbook containing all datasets used in this calculator (General Inflation, National Annual & Monthly, Regional, 16-State, Strata, Low-Income, Core CPI, 329 Detailed MCOICOP series, and Big Mac Index)',
+  'source.agentLink': 'AI Agent Guide (agent.md)',
+  'source.agentDesc':
+    '— Machine-readable Markdown reference covering routes, URL query contracts, formulas, and public datasets',
   'source.note':
     'Note: Official Consumer Price Index (CPI) datasets published by the Department of Statistics Malaysia (DOSM / Jabatan Perangkaan Malaysia).',
   'source.disclaimer':
@@ -243,6 +246,9 @@ const ms: Record<keyof typeof en, string> = {
   'source.xlsxLink': 'Muat Turun CpiDataset.xlsx',
   'source.xlsxDesc':
     '— Buku kerja Excel 16 helaian yang menghimpunkan semua set data kalkulator ini (Inflasi Umum, Tahunan & Bulanan Kebangsaan, Wilayah, 16 Negeri, Strata, Berpendapatan Rendah, IHP Teras, 329 siri MCOICOP Terperinci, dan Indeks Big Mac)',
+  'source.agentLink': 'Panduan Ejen AI (agent.md)',
+  'source.agentDesc':
+    '— Rujukan Markdown boleh baca mesin merangkumi laluan, parameter URL, formula, dan set data awam',
   'source.note':
     'Nota: Set data rasmi Indeks Harga Pengguna (IHP) diterbitkan oleh Jabatan Perangkaan Malaysia (DOSM).',
   'source.disclaimer':
